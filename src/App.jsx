@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Link } from 'react-router-dom';
 import { Menu, X, ChevronRight, Download, Star, Users, TrendingUp } from 'lucide-react';
 
 export default function App() {
@@ -330,7 +331,7 @@ export default function App() {
               <span className="text-2xl font-bold">JapAura</span>
             </div>
             <div className="flex flex-wrap justify-center gap-8">
-              <a href="/privacy.html" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
+              <a href="/privacy-policy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
               <a href="#features" className="text-gray-400 hover:text-white transition-colors">Features</a>
               <a href="#mantras" className="text-gray-400 hover:text-white transition-colors">Mantras</a>
               <a href="#download" className="text-gray-400 hover:text-white transition-colors">Download</a>
@@ -350,7 +351,7 @@ export default function App() {
         <span className="text-2xl font-bold">JapAura</span>
       </div>
       <div className="flex flex-wrap justify-center gap-8">
-        <a href="/privacy.html" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
+        <Link to="/privacy-policy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</Link>
         <a href="#features" className="text-gray-400 hover:text-white transition-colors">Features</a>
         <a href="#mantras" className="text-gray-400 hover:text-white transition-colors">Mantras</a>
         <a href="#download" className="text-gray-400 hover:text-white transition-colors">Download</a>
