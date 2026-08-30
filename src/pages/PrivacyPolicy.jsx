@@ -194,12 +194,12 @@ const sections = [
     after: [
       <>
         The current App architecture uses Flutter libraries including{' '}
-        <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">shared_preferences</code>,{' '}
-        <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">audioplayers</code>,{' '}
-        <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">vibration</code>,{' '}
-        <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">flutter_local_notifications</code>,{' '}
-        <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">timezone</code>, and{' '}
-        <code className="rounded bg-stone-100 px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">fl_chart</code>{' '}
+        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">shared_preferences</code>,{' '}
+        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">audioplayers</code>,{' '}
+        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">vibration</code>,{' '}
+        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">flutter_local_notifications</code>,{' '}
+        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">timezone</code>, and{' '}
+        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">fl_chart</code>{' '}
         for these purposes.
       </>,
       'These libraries are used to provide the functionality described in this Privacy Policy.',
@@ -300,8 +300,8 @@ function PolicyList({ items }) {
   return (
     <ul className="my-5 space-y-2 pl-0 list-none">
       {items.map((item) => (
-        <li key={item} className="flex gap-3 text-[16.5px] leading-relaxed text-stone-700">
-          <span className="mt-[0.7em] h-[5px] w-[5px] shrink-0 rounded-full bg-stone-400" aria-hidden="true" />
+        <li key={item} className="flex gap-3 text-[16.5px] leading-relaxed text-neutral-700">
+          <span className="mt-[0.7em] h-[5px] w-[5px] shrink-0 rounded-full bg-neutral-400" aria-hidden="true" />
           <span>{item}</span>
         </li>
       ))}
@@ -312,7 +312,7 @@ function PolicyList({ items }) {
 function PolicyParagraphs({ items }) {
   if (!items?.length) return null;
   return items.map((text, index) => (
-    <p key={index} className="mt-4 text-[16.5px] leading-[1.8] text-stone-700 first:mt-0">
+    <p key={index} className="mt-4 text-[16.5px] leading-[1.8] text-neutral-700 first:mt-0">
       {text}
     </p>
   ));
@@ -332,39 +332,26 @@ export default function PrivacyPolicy() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#f3efe6] text-stone-800 antialiased">
-      <header className="sticky top-0 z-30 border-b border-stone-200/80 bg-[#f3efe6]/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-[760px] items-center justify-between px-5 sm:px-8">
-          <Link to="/" className="flex items-center gap-2.5 text-stone-800 transition-opacity hover:opacity-70">
-            <img src="/logo.png" width={28} height={28} alt="" />
-            <span className="text-[17px] font-semibold tracking-tight">JapAura</span>
-          </Link>
-          <Link
-            to="/"
-            className="text-[13px] font-medium tracking-wide text-stone-500 transition-colors hover:text-stone-800"
-          >
-            Back to Home
-          </Link>
-        </div>
-      </header>
-
-      <main className="px-4 py-10 sm:px-6 sm:py-14 md:py-20">
-        <article className="policy-document mx-auto max-w-[760px] border border-stone-200/90 bg-[#fffdf8] px-6 py-10 shadow-[0_1px_2px_rgba(28,25,23,0.04),0_24px_48px_rgba(28,25,23,0.06)] sm:px-10 sm:py-14 md:px-16 md:py-16">
+    <div className="min-h-screen bg-white text-neutral-800 antialiased">
+      <main className="px-5 py-12 sm:px-8 sm:py-16 md:py-20">
+        <article className="policy-document mx-auto max-w-[720px]">
           <header className="text-center">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-stone-500">
-              Legal Document
-            </p>
-            <h1 className="mt-4 font-serif text-[2.15rem] font-semibold leading-tight tracking-tight text-stone-900 sm:text-5xl">
+            <Link to="/" className="inline-flex items-center gap-3 transition-opacity hover:opacity-80">
+              <img src="/logo.png" alt="" className="h-11 w-11 object-contain" />
+              <span className="text-[1.65rem] font-semibold tracking-tight text-neutral-900">JapAura</span>
+            </Link>
+
+            <h1 className="mt-10 text-[2rem] font-semibold tracking-tight text-neutral-900 sm:text-[2.35rem]">
               Privacy Policy
             </h1>
-            <p className="mt-4 text-sm text-stone-500">
+            <p className="mt-3 text-sm text-neutral-500">
               Last Updated: <time dateTime="2026-08-31">August 31, 2026</time>
             </p>
           </header>
 
-          <div className="mx-auto mt-8 h-px w-16 bg-stone-300" />
+          <hr className="mt-10 border-neutral-200" />
 
-          <div className="mt-10 space-y-5 text-[16.5px] leading-[1.8] text-stone-700">
+          <div className="mt-10 space-y-5 text-[16.5px] leading-[1.8] text-neutral-700">
             <p>
               JapAura (“JapAura”, “we”, “us”, or “our”) respects your privacy and is committed to
               protecting your personal information.
@@ -383,18 +370,16 @@ export default function PrivacyPolicy() {
             </p>
           </div>
 
-          <nav aria-label="Table of contents" className="mt-12 border border-stone-200 bg-[#f8f4ec] px-6 py-6 sm:px-8">
-            <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-stone-500">
-              Contents
-            </p>
+          <nav aria-label="Table of contents" className="mt-12 border-y border-neutral-200 py-7">
+            <p className="text-sm font-semibold text-neutral-900">Contents</p>
             <ol className="mt-4 space-y-2">
               {sections.map((section) => (
                 <li key={section.id}>
                   <a
                     href={`#${section.id}`}
-                    className="group flex gap-3 text-[15px] leading-snug text-stone-700 transition-colors hover:text-stone-900"
+                    className="group flex gap-3 text-[15px] leading-snug text-neutral-600 transition-colors hover:text-neutral-900"
                   >
-                    <span className="w-6 shrink-0 tabular-nums text-stone-400 group-hover:text-stone-600">
+                    <span className="w-6 shrink-0 tabular-nums text-neutral-400">
                       {section.number}.
                     </span>
                     <span className="underline-offset-4 group-hover:underline">{section.title}</span>
@@ -404,22 +389,21 @@ export default function PrivacyPolicy() {
             </ol>
           </nav>
 
-          <div className="mt-4 divide-y divide-stone-200">
+          <div>
             {sections.map((section) => (
-              <section key={section.id} id={section.id} className="scroll-mt-24 py-10">
-                <h2 className="font-serif text-[1.65rem] font-semibold leading-snug tracking-tight text-stone-900">
-                  <span className="mr-2 text-stone-400">{section.number}.</span>
-                  {section.title}
+              <section key={section.id} id={section.id} className="scroll-mt-8 border-b border-neutral-200 py-10 last:border-b-0">
+                <h2 className="text-[1.35rem] font-semibold leading-snug tracking-tight text-neutral-900">
+                  {section.number}. {section.title}
                 </h2>
 
                 {section.intro && (
-                  <div className="mt-5">
+                  <div className="mt-4">
                     <PolicyParagraphs items={section.intro} />
                   </div>
                 )}
 
                 {section.paragraphs && (
-                  <div className="mt-5">
+                  <div className="mt-4">
                     <PolicyParagraphs items={section.paragraphs} />
                   </div>
                 )}
@@ -430,10 +414,9 @@ export default function PrivacyPolicy() {
                 {section.closing && <PolicyParagraphs items={section.closing} />}
 
                 {section.subsections?.map((sub) => (
-                  <div key={sub.id} id={sub.id} className="mt-8 scroll-mt-24">
-                    <h3 className="font-serif text-lg font-semibold text-stone-900">
-                      <span className="mr-1.5 text-stone-400">{sub.number}</span>
-                      {sub.title}
+                  <div key={sub.id} id={sub.id} className="mt-8 scroll-mt-8">
+                    <h3 className="text-base font-semibold text-neutral-900">
+                      {sub.number} {sub.title}
                     </h3>
                     <div className="mt-3">
                       <PolicyParagraphs items={sub.paragraphs} />
@@ -444,13 +427,13 @@ export default function PrivacyPolicy() {
                 ))}
 
                 {section.contact && (
-                  <address className="mt-6 not-italic border border-stone-200 bg-[#f8f4ec] px-6 py-5 text-[16.5px] leading-relaxed text-stone-700">
-                    <div className="font-medium text-stone-900">JapAura</div>
+                  <address className="mt-6 not-italic text-[16.5px] leading-relaxed text-neutral-700">
+                    <div className="font-medium text-neutral-900">JapAura</div>
                     <div className="mt-1">
                       Privacy Contact:{' '}
                       <a
                         href="mailto:nevilg8690@gmail.com"
-                        className="text-stone-800 underline decoration-stone-300 underline-offset-4 transition-colors hover:decoration-stone-600"
+                        className="text-neutral-900 underline underline-offset-4 decoration-neutral-300 hover:decoration-neutral-600"
                       >
                         nevilg8690@gmail.com
                       </a>
@@ -463,14 +446,12 @@ export default function PrivacyPolicy() {
         </article>
       </main>
 
-      <footer className="border-t border-stone-200/80 px-5 py-8 text-center text-[13px] text-stone-500">
+      <footer className="border-t border-neutral-200 px-5 py-8 text-center text-sm text-neutral-500">
         <p>© 2026 JapAura. All rights reserved.</p>
         <p className="mt-2">
-          <Link to="/" className="transition-colors hover:text-stone-800">
-            Home
+          <Link to="/" className="text-neutral-600 underline-offset-4 hover:text-neutral-900 hover:underline">
+            Back to Home
           </Link>
-          <span className="mx-2 text-stone-300">·</span>
-          <span className="text-stone-600">Privacy Policy</span>
         </p>
       </footer>
     </div>
