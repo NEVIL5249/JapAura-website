@@ -17,7 +17,6 @@
   }
 }
 
-html { scroll-behavior: smooth; }
 section[id] { scroll-margin-top: 96px; }
 
 /* Roobert is a licensed font. Uses it if installed locally; otherwise falls back to Instrument Sans.
@@ -53,15 +52,15 @@ section[id] { scroll-margin-top: 96px; }
     linear-gradient(
       180deg,
       rgba(160, 60, 16, 0) 0px,
-      rgba(160, 60, 16, 0) 70px,
-      rgba(150, 55, 15, 0.12) 120px,
-      rgba(122, 42, 12, 0.3) 170px,
-      rgba(92, 32, 11, 0.5) 220px,
-      rgba(62, 23, 10, 0.68) 270px,
-      rgba(40, 17, 9, 0.83) 320px,
-      rgba(27, 14, 9, 0.93) 370px,
-      rgba(21, 13, 9, 0.98) 420px,
-      #140d09 470px
+      rgba(160, 60, 16, 0) 50px,
+      rgba(150, 55, 15, 0.12) 90px,
+      rgba(122, 42, 12, 0.3) 130px,
+      rgba(92, 32, 11, 0.5) 170px,
+      rgba(62, 23, 10, 0.68) 210px,
+      rgba(40, 17, 9, 0.83) 250px,
+      rgba(27, 14, 9, 0.93) 290px,
+      rgba(21, 13, 9, 0.98) 325px,
+      #140d09 360px
     ),
     radial-gradient(
       90% 560px at 50% 100px,

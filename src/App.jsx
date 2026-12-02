@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X, ChevronRight, Download, ArrowRight } from 'lucide-react';
+import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 
 function PlayStoreIcon({ size = 18 }) {
   return (
@@ -17,6 +19,11 @@ export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeScreenshot, setActiveScreenshot] = useState(0);
+
+  const journeyRef = useRef(null);
+  const startSlotRef = useRef(null);
+  const endSlotRef = useRef(null);
+  const flyerRef = useRef(null);
 
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
@@ -42,6 +49,90 @@ export default function App() {
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
+  }, []);
+
+  // Lenis smooth scroll + scroll-linked "phone journey" (hero → statement), one rAF loop
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    const lenis = reduceMotion
+      ? null
+      : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
+
+    const PHONE_RATIO = 1481 / 720;
+    const ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2; // easeInOutSine
+    const lerp = (a, b, t) => a + (b - a) * t;
+    // Cubic bézier point + derivative (1-D)
+    const bez = (a, b, c, d, t) => {
+      const u = 1 - t;
+      return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
+    };
+    const bezD = (a, b, c, d, t) => {
+      const u = 1 - t;
+      return 3 * u * u * (b - a) + 6 * u * t * (c - b) + 3 * t * t * (d - c);
+    };
+    let last = '';
+
+    const updateFlyer = () => {
+      const wrap = journeyRef.current;
+      const start = startSlotRef.current;
+      const end = endSlotRef.current;
+      const flyer = flyerRef.current;
+      if (!wrap || !start || !end || !flyer || !desktop.matches) return;
+
+      const w = wrap.getBoundingClientRect();
+      const s = start.getBoundingClientRect();
+      const e = end.getBoundingClientRect();
+
+      // Centres relative to the journey wrapper
+      const sx = s.left - w.left + s.width / 2;
+      const sy = s.top - w.top + s.height / 2;
+      const ex = e.left - w.left + e.width / 2;
+      const ey = e.top - w.top + e.height / 2;
+
+      // 0 at the top of the page → 1 when the statement's bottom edge meets the viewport bottom
+      const section = end.closest('section').getBoundingClientRect();
+      const endScroll = Math.max(1, section.bottom + window.scrollY - window.innerHeight);
+      const p = Math.min(1, Math.max(0, window.scrollY / endScroll));
+      const t = ease(p);
+
+      // Bézier S-curve: drops straight down out of the hero, glides left through the
+      // sunset, then sinks vertically into its resting spot at the bottom-left.
+      const dy = ey - sy;
+      const c1x = sx, c1y = sy + dy * 0.18;
+      const c2x = ex, c2y = sy + dy * 0.38;
+      const x = bez(sx, c1x, c2x, ex, t);
+      const y = bez(sy, c1y, c2y, ey, t);
+
+      // Bank gently into the curve (zero at both ends, where the path is vertical)
+      const tx = bezD(sx, c1x, c2x, ex, t);
+      const ty = bezD(sy, c1y, c2y, ey, t);
+      const bank = (tx / (Math.hypot(tx, ty) || 1)) * 7;
+
+      const scale = lerp(1, e.width / s.width, t);
+      const rot = lerp(3, -11, t) + bank;
+
+      const width = s.width;
+      const height = width * PHONE_RATIO;
+      const key = `${x.toFixed(2)}|${y.toFixed(2)}|${scale.toFixed(4)}|${rot.toFixed(3)}|${width}`;
+      if (key === last) return;
+      last = key;
+      flyer.style.width = `${width}px`;
+      flyer.style.transform = `translate3d(${x - width / 2}px, ${y - height / 2}px, 0) rotate(${rot}deg) scale(${scale})`;
+    };
+
+    let id;
+    const loop = (time) => {
+      lenis?.raf(time);
+      updateFlyer();
+      id = requestAnimationFrame(loop);
+    };
+    id = requestAnimationFrame(loop);
+
+    return () => {
+      cancelAnimationFrame(id);
+      lenis?.destroy();
+    };
   }, []);
 
   useEffect(() => {
@@ -169,11 +260,12 @@ export default function App() {
         )}
       </header>
 
+      <div ref={journeyRef} className="relative overflow-clip">
       {/* Hero */}
       <section id="top" className="hero-bg relative overflow-hidden">
         <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-32 sm:pb-28 lg:min-h-[min(100svh,880px)] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-24">
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-32 sm:pb-28 lg:pb-16 lg:min-h-[min(100svh,880px)] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-24">
           {/* Copy */}
           <div className="text-center lg:pb-8 lg:text-left">
             <h1 className="fade-up font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.04em] text-stone-900 sm:text-[64px] lg:text-[76px]">
@@ -210,24 +302,35 @@ export default function App() {
                 height={1481}
                 className="relative mt-12 w-[44%] max-w-[250px] -rotate-[7deg] translate-x-[14%] drop-shadow-[0_30px_40px_rgba(124,45,18,0.4)]"
               />
-              <img
-                src="/screens/counter.webp"
-                alt="JapAura Jap counter screen showing Radhe Radhe at 51 of 108"
-                width={720}
-                height={1481}
-                className="relative z-10 w-[48%] max-w-[275px] rotate-[3deg] -translate-x-[4%] drop-shadow-[0_40px_50px_rgba(124,45,18,0.5)]"
-              />
+              {/* Start slot for the travelling phone (desktop). On mobile the phone simply lives here. */}
+              <div ref={startSlotRef} className="relative z-10 aspect-[720/1481] w-[48%] max-w-[275px] -translate-x-[4%]">
+                <img
+                  src="/screens/counter.webp"
+                  alt="JapAura Jap counter screen showing Radhe Radhe at 51 of 108"
+                  width={720}
+                  height={1481}
+                  className="w-full rotate-[3deg] drop-shadow-[0_40px_50px_rgba(124,45,18,0.5)] lg:invisible"
+                />
+              </div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Statement — calm pause after the hero */}
-      <section className="sunset-sky relative text-center">
+      <section className="sunset-sky relative">
         <div className="grain pointer-events-none absolute inset-0 opacity-[0.12]" aria-hidden="true" />
 
-        <div className="relative mx-auto max-w-4xl px-6 pb-36 pt-[420px] sm:pb-44 sm:pt-[460px]">
-          <h2 className="font-display text-[40px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-6xl lg:text-[76px]">
+        {/* Landing slot for the travelling phone: bottom-left, bleeding off the section edge */}
+        <div
+          ref={endSlotRef}
+          className="absolute bottom-0 left-[4%] hidden aspect-[720/1481] w-[290px] translate-y-[42%] lg:block xl:left-[7%]"
+          aria-hidden="true"
+        />
+
+        <div className="relative z-40 mx-auto max-w-4xl px-6 pb-32 pt-[300px] text-center sm:pb-40 sm:pt-[330px] lg:pb-[300px] lg:pt-[230px]">
+          <div>
+          <h2 className="font-display text-[40px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-6xl lg:text-[68px] xl:text-[72px]">
             <span data-reveal className="reveal block text-[#fbf3ec]">One Jap at a time.</span>
             <span data-reveal className="reveal block text-[#fbf3ec]/55" style={{ transitionDelay: '120ms' }}>One mala at a time.</span>
             <span data-reveal className="reveal block text-saffron-400" style={{ transitionDelay: '240ms' }}>One day at a time.</span>
@@ -236,8 +339,25 @@ export default function App() {
             No complicated setup. No unnecessary distractions. Just choose your mantra,
             begin your Jap, and take a moment for yourself.
           </p>
+          </div>
         </div>
       </section>
+
+      {/* The travelling phone — scroll-linked from the hero into the statement (desktop only) */}
+      <div
+        ref={flyerRef}
+        className="pointer-events-none absolute left-0 top-0 z-30 hidden origin-center will-change-transform lg:block"
+        aria-hidden="true"
+      >
+        <img
+          src="/screens/counter.webp"
+          alt=""
+          width={720}
+          height={1481}
+          className="fade-up fade-up-4 w-full drop-shadow-[0_40px_50px_rgba(60,20,5,0.55)]"
+        />
+      </div>
+      </div>
 
       {/* Features Section */}
       <section id="features" className="py-24 px-6 bg-gradient-to-b from-white to-gray-50">
