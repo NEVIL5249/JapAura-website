@@ -24,7 +24,7 @@ export default function App() {
   const screenshots = ['/p1.png', '/p2.png'];
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -58,6 +58,7 @@ export default function App() {
     { href: '#features', label: 'Features' },
     { href: '#mantras', label: 'Mantras' },
     { href: '#experience', label: 'Experience' },
+    { href: 'https://nevilgadhia.in', label: 'Contact', external: true },
   ];
 
   const handleDownload = () => {
@@ -71,13 +72,17 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white font-sans text-stone-900 antialiased">
-      {/* Navigation — floating frosted pill */}
-      <header className="fixed inset-x-0 top-4 z-50 px-4">
+      {/* Navigation — flat & transparent at the top, morphs into a floating frosted pill on scroll */}
+      <header
+        className={`fixed inset-x-0 top-0 z-50 px-4 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          scrolled ? 'pt-3' : 'pt-0'
+        }`}
+      >
         <nav
-          className={`mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border pl-4 pr-2 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${
+          className={`mx-auto flex items-center justify-between rounded-full border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
             scrolled
-              ? 'border-white/70 bg-white/70 shadow-[0_10px_40px_-12px_rgba(124,45,18,0.25)]'
-              : 'border-white/60 bg-white/45 shadow-[0_8px_30px_-16px_rgba(124,45,18,0.2)]'
+              ? 'h-14 max-w-4xl border-white/70 bg-white/75 pl-4 pr-2 shadow-[0_10px_40px_-12px_rgba(124,45,18,0.25)] backdrop-blur-xl backdrop-saturate-150'
+              : 'h-20 max-w-6xl border-transparent bg-transparent px-2 shadow-none sm:px-6'
           }`}
         >
           <a href="#top" className="flex items-center gap-2.5">
@@ -92,6 +97,7 @@ export default function App() {
               <a
                 key={l.href}
                 href={l.href}
+                {...(l.external && { target: '_blank', rel: 'noopener noreferrer' })}
                 className="text-[14px] font-medium text-stone-600 transition-colors hover:text-stone-900"
               >
                 {l.label}
@@ -124,6 +130,7 @@ export default function App() {
               <a
                 key={l.href}
                 href={l.href}
+                {...(l.external && { target: '_blank', rel: 'noopener noreferrer' })}
                 onClick={() => setIsMenuOpen(false)}
                 className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-stone-700 hover:bg-stone-900/5"
               >
@@ -169,10 +176,6 @@ export default function App() {
                 See how it works
               </a>
             </div>
-
-            <p className="fade-up fade-up-3 mt-6 text-[13px] font-medium text-stone-500">
-              Free&nbsp;&nbsp;·&nbsp;&nbsp;No login required&nbsp;&nbsp;·&nbsp;&nbsp;No ads
-            </p>
           </div>
 
           {/* Phones */}
