@@ -1,12 +1,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
-import { Menu, X, ChevronRight, Download, Star, Users, TrendingUp } from 'lucide-react';
+import { Menu, X, ChevronRight, Download, ArrowRight } from 'lucide-react';
+
+function PlayStoreIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <path fill="#4FC3F7" d="M3.61 1.81 13.79 12 3.61 22.19c-.31-.33-.49-.83-.49-1.47V3.28c0-.64.18-1.14.49-1.47Z" />
+      <path fill="#34A853" d="M3.61 1.81c.39-.41 1.04-.45 1.76-.04l11.74 6.69L13.79 12 3.61 1.81Z" />
+      <path fill="#EA4335" d="M13.79 12l3.32 3.54-11.74 6.69c-.72.41-1.37.37-1.76-.04L13.79 12Z" />
+      <path fill="#FBBC04" d="m17.11 8.46 3.89 2.21c1.1.63 1.1 2.03 0 2.66l-3.89 2.21L13.79 12l3.32-3.54Z" />
+    </svg>
+  );
+}
 
 export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeScreenshot, setActiveScreenshot] = useState(0);
-  const [downloadCount, setDownloadCount] = useState(0);
 
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
@@ -26,22 +36,6 @@ export default function App() {
     return () => clearInterval(interval);
   }, [screenshots.length]);
 
-  useEffect(() => {
-    const target = 1247;
-    const duration = 2000;
-    const step = target / (duration / 16);
-    let current = 0;
-    const timer = setInterval(() => {
-      current += step;
-      if (current >= target) {
-        setDownloadCount(target);
-        clearInterval(timer);
-      } else {
-        setDownloadCount(Math.floor(current));
-      }
-    }, 16);
-    return () => clearInterval(timer);
-  }, []);
 
   const features = [
     { icon: "📿", title: "Mantra Counting", desc: "Track repetitions with the traditional 108 bead mala system" },
@@ -60,6 +54,12 @@ export default function App() {
   ];
 
 
+  const navLinks = [
+    { href: '#features', label: 'Features' },
+    { href: '#mantras', label: 'Mantras' },
+    { href: '#experience', label: 'Experience' },
+  ];
+
   const handleDownload = () => {
     const link = document.createElement('a');
     link.href = '/downloads/app-release.apk';
@@ -70,100 +70,129 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Navigation */}
-      <nav className={`fixed w-full z-50 transition-all duration-300 ${scrolled ? 'bg-white shadow-lg' : 'bg-white/95 backdrop-blur-sm'}`}>
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
-            <div className="flex items-center space-x-3">
-              <div className="text-4xl"><img src='./logo.png' width={40} height={40} alt="JapAura Logo" /></div>
-              <span className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-orange-500 bg-clip-text text-transparent">
-                JapAura
-              </span>
-            </div>
-            <div className="hidden md:flex items-center space-x-8">
-              <a href="#features" className="text-gray-700 hover:text-orange-600 font-medium transition-colors">Features</a>
-              <a href="#mantras" className="text-gray-700 hover:text-orange-600 font-medium transition-colors">Mantras</a>
-              <a href="#experience" className="text-gray-700 hover:text-orange-600 font-medium transition-colors">App Experience</a>
-              <button onClick={handleDownload} className="bg-gradient-to-r from-orange-600 to-orange-500 text-white px-6 py-3 rounded-full font-semibold hover:shadow-lg transition-all flex items-center gap-2">
-                <Download size={18} />
-                Download Now
-              </button>
-            </div>
-            <button onClick={() => setIsMenuOpen(!isMenuOpen)} className="md:hidden text-gray-700">
-              {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+    <div className="min-h-screen bg-white font-sans text-stone-900 antialiased">
+      {/* Navigation — floating frosted pill */}
+      <header className="fixed inset-x-0 top-4 z-50 px-4">
+        <nav
+          className={`mx-auto flex h-14 max-w-5xl items-center justify-between rounded-full border pl-4 pr-2 backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${
+            scrolled
+              ? 'border-white/70 bg-white/70 shadow-[0_10px_40px_-12px_rgba(124,45,18,0.25)]'
+              : 'border-white/60 bg-white/45 shadow-[0_8px_30px_-16px_rgba(124,45,18,0.2)]'
+          }`}
+        >
+          <a href="#top" className="flex items-center gap-2.5">
+            <img src="/logo.png" width={28} height={28} alt="" className="h-7 w-7" />
+            <span className="font-display text-[19px] font-semibold tracking-[-0.03em] text-stone-900">
+              JapAura
+            </span>
+          </a>
+
+          <div className="hidden items-center gap-8 md:flex">
+            {navLinks.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                className="text-[14px] font-medium text-stone-600 transition-colors hover:text-stone-900"
+              >
+                {l.label}
+              </a>
+            ))}
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              onClick={handleDownload}
+              className="btn-dark btn-sm hidden sm:inline-flex"
+            >
+              <Download size={16} strokeWidth={2} />
+              Download
+            </button>
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-stone-800 transition-colors hover:bg-stone-900/5 md:hidden"
+              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+              aria-expanded={isMenuOpen}
+            >
+              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
-        </div>
+        </nav>
+
         {isMenuOpen && (
-          <div className="md:hidden bg-white border-t shadow-lg">
-            <div className="px-6 py-6 space-y-4">
-              <a href="#features" className="block text-gray-700 font-medium" onClick={() => setIsMenuOpen(false)}>Features</a>
-              <a href="#mantras" className="block text-gray-700 font-medium" onClick={() => setIsMenuOpen(false)}>Mantras</a>
-              <a href="#experience" className="block text-gray-700 font-medium" onClick={() => setIsMenuOpen(false)}>Screenshots</a>
-              <button onClick={() => { handleDownload(); setIsMenuOpen(false); }} className="w-full bg-gradient-to-r from-orange-600 to-orange-500 text-white px-6 py-3 rounded-full text-center font-semibold flex items-center justify-center gap-2">
-                <Download size={18} />
-                Download Now
-              </button>
-            </div>
+          <div className="mx-auto mt-2 max-w-5xl rounded-3xl border border-white/70 bg-white/80 p-2 shadow-[0_20px_50px_-20px_rgba(124,45,18,0.3)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
+            {navLinks.map((l) => (
+              <a
+                key={l.href}
+                href={l.href}
+                onClick={() => setIsMenuOpen(false)}
+                className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-stone-700 hover:bg-stone-900/5"
+              >
+                {l.label}
+              </a>
+            ))}
+            <button
+              onClick={() => { handleDownload(); setIsMenuOpen(false); }}
+              className="btn-dark mt-1 w-full justify-center"
+            >
+              <Download size={16} />
+              Download for Android
+            </button>
           </div>
         )}
-      </nav>
+      </header>
 
-      {/* Hero Section */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-orange-50 via-white to-orange-50 opacity-60" />
-        <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-orange-100 to-transparent opacity-40" />
-        <div className="max-w-7xl mx-auto relative z-10">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            <div className="space-y-8">
-              <div className="inline-flex items-center space-x-2 bg-orange-100 px-4 py-2 rounded-full">
-                <span className="text-2xl">🌸</span>
-                <span className="text-orange-700 font-semibold">Your Daily Nam Jap Companion</span>
-              </div>
-              <h1 className="text-5xl sm:text-6xl lg:text-7xl font-bold text-gray-900 leading-tight">
-                Track Malas. <span className="block text-orange-600">Stay Consistent.</span> <span className="block text-orange-600">Stay Spiritual.</span>
-              </h1>
-              <p className="text-xl text-gray-600 leading-relaxed max-w-xl">
-                In a world full of distractions, staying connected to spirituality can be challenging. JapAura makes daily mantra chanting simple, mindful, and trackable.
-              </p>
-              
-              {/* Stats Row */}
-              {/* <div className="grid grid-cols-3 gap-4 py-6">
-                {stats.map((stat, idx) => (
-                  <div key={idx} className="text-center">
-                    <div className="flex justify-center text-orange-600 mb-2">{stat.icon}</div>
-                    <div className="text-2xl font-bold text-gray-900">{stat.value}</div>
-                    <div className="text-sm text-gray-600">{stat.label}</div>
-                  </div>
-                ))}
-              </div> */}
+      {/* Hero */}
+      <section id="top" className="hero-bg relative overflow-hidden">
+        <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
-              <div className="flex flex-col sm:flex-row gap-4 pt-4">
-                <button onClick={handleDownload} className="group inline-flex items-center justify-center bg-gradient-to-r from-orange-600 to-orange-500 text-white px-8 py-4 rounded-full font-semibold text-lg shadow-lg hover:shadow-xl transition-all">
-                  <Download className="mr-2" size={20} />
-                  Download Now (Free)
-                  <ChevronRight className="ml-2 group-hover:translate-x-1 transition-transform" />
-                </button>
-                <a href="#features" className="inline-flex items-center justify-center border-2 border-gray-300 text-gray-700 px-8 py-4 rounded-full font-semibold text-lg hover:border-orange-500 hover:text-orange-600 transition-all">
-                  Learn More
-                </a>
-              </div>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-32 lg:min-h-[min(100svh,880px)] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-24">
+          {/* Copy */}
+          <div className="text-center lg:pb-8 lg:text-left">
+            <h1 className="fade-up font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.04em] text-stone-900 sm:text-[64px] lg:text-[76px]">
+              Nam Jap. Daily.
+              <br />
+              <span className="text-saffron-700">Peacefully.</span>
+            </h1>
 
-              <p className="text-sm text-gray-500">
-                ✓ No login required  ✓ Completely free  ✓ No ads  ✓ Works offline
-              </p>
+            <p className="fade-up fade-up-1 mx-auto mt-6 max-w-[34rem] text-[17px] leading-[1.65] text-stone-600 sm:text-lg lg:mx-0">
+              A peaceful way to practice Nam Jap, count your Jap, and stay consistent.
+              Choose your mantra, begin your Jap, and let JapAura take care of the counting.
+            </p>
+
+            <div className="fade-up fade-up-2 mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+              <button onClick={handleDownload} className="btn-dark group">
+                <PlayStoreIcon size={18} />
+                Download for Android
+                <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+              </button>
+              <a href="#features" className="btn-light">
+                See how it works
+              </a>
             </div>
-            <div className="relative">
-              <div className="relative rounded-[2.5rem] p-3 shadow-2xl overflow-hidden w-full max-w-md mx-auto bg-gradient-to-br from-gray-100 to-white">
-                <img
-                  src="/pp.png"
-                  alt="JapAura App Interface"
-                  className="w-full h-full object-cover rounded-[2.2rem]"
-                />
-              </div>
-              <div className="absolute -top-10 -right-10 w-40 h-40 bg-orange-200 rounded-full blur-3xl opacity-70" />
-              <div className="absolute -bottom-10 -left-10 w-40 h-40 bg-orange-300 rounded-full blur-3xl opacity-70" />
+
+            <p className="fade-up fade-up-3 mt-6 text-[13px] font-medium text-stone-500">
+              Free&nbsp;&nbsp;·&nbsp;&nbsp;No login required&nbsp;&nbsp;·&nbsp;&nbsp;No ads
+            </p>
+          </div>
+
+          {/* Phones */}
+          <div className="fade-up fade-up-4 relative h-[400px] sm:h-[520px] lg:h-auto lg:pb-10">
+            <div className="absolute left-1/2 top-1/2 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron-400/40 blur-[110px]" aria-hidden="true" />
+            <div className="relative flex items-start justify-center">
+              <img
+                src="/screens/mantras.webp"
+                alt="JapAura mantra selection screen"
+                width={720}
+                height={1481}
+                className="relative mt-12 w-[44%] max-w-[250px] -rotate-[7deg] translate-x-[14%] drop-shadow-[0_30px_40px_rgba(124,45,18,0.4)]"
+              />
+              <img
+                src="/screens/counter.webp"
+                alt="JapAura Jap counter screen showing Radhe Radhe at 51 of 108"
+                width={720}
+                height={1481}
+                className="relative z-10 w-[48%] max-w-[275px] rotate-[3deg] -translate-x-[4%] drop-shadow-[0_40px_50px_rgba(124,45,18,0.5)]"
+              />
             </div>
           </div>
         </div>

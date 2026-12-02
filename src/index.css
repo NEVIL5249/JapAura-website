@@ -16,3 +16,84 @@
     padding: 0 !important;
   }
 }
+
+html { scroll-behavior: smooth; }
+section[id] { scroll-margin-top: 96px; }
+
+/* Roobert is a licensed font. Uses it if installed locally; otherwise falls back to Instrument Sans.
+   To ship it, add the .woff2 files to /public/fonts and add url('/fonts/...') to these src lists. */
+@font-face { font-family: 'Roobert'; src: local('Roobert Medium'), local('Roobert-Medium'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Roobert'; src: local('Roobert SemiBold'), local('Roobert-SemiBold'); font-weight: 600; font-display: swap; }
+
+/* Hero: clean warm-white canvas with a saffron "sunrise" glow rising from the bottom.
+   Three bands — white → soft peach → saffron — with many stops so the blend stays smooth. */
+.hero-bg {
+  background-color: #fffcf9;
+  background-image:
+    radial-gradient(
+      90% 62% at 50% 112%,
+      #ef6a1f 0%,
+      #f27c34 12%,
+      #f6944f 24%,
+      #f9ad72 36%,
+      #fbc59a 48%,
+      #fdd9bd 60%,
+      #feeadb 72%,
+      rgba(255, 244, 236, 0.6) 84%,
+      rgba(255, 252, 249, 0) 100%
+    ),
+    linear-gradient(180deg, #ffffff 0%, #fffcf9 45%, #fff6ef 100%);
+}
+
+/* Fine grain to prevent gradient banding */
+.grain {
+  opacity: 0.18;
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fade-up { animation: fade-up 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .fade-up-1 { animation-delay: 0.08s; }
+  .fade-up-2 { animation-delay: 0.16s; }
+  .fade-up-3 { animation-delay: 0.24s; }
+  .fade-up-4 { animation-delay: 0.36s; animation-duration: 1.2s; }
+}
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Buttons with layered inset highlights */
+@layer components {
+  .btn-dark {
+    @apply relative inline-flex h-12 items-center gap-2.5 rounded-full px-6 font-display text-[15px] font-medium text-white transition-all duration-200;
+    background: linear-gradient(180deg, #3a3532 0%, #1c1917 55%, #0f0d0c 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.22),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+      inset 0 -2px 3px rgba(0, 0, 0, 0.45),
+      0 0 0 1px rgba(12, 10, 9, 0.9),
+      0 2px 4px rgba(12, 10, 9, 0.25),
+      0 10px 24px -8px rgba(124, 45, 18, 0.55);
+  }
+  .btn-dark:hover {
+    background: linear-gradient(180deg, #45403c 0%, #262220 55%, #141110 100%);
+    transform: translateY(-1px);
+  }
+  .btn-dark:active { transform: translateY(0); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(12, 10, 9, 0.9); }
+  .btn-sm { @apply h-10 px-5 text-[14px]; }
+
+  .btn-light {
+    @apply inline-flex h-12 items-center rounded-full px-6 font-display text-[15px] font-medium text-stone-900 transition-all duration-200;
+    background: linear-gradient(180deg, #ffffff 0%, #fbf8f6 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(28, 25, 23, 0.06),
+      0 0 0 1px rgba(28, 25, 23, 0.1),
+      0 1px 2px rgba(28, 25, 23, 0.06),
+      0 6px 14px -6px rgba(28, 25, 23, 0.12);
+  }
+  .btn-light:hover { background: #ffffff; transform: translateY(-1px); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(28, 25, 23, 0.14), 0 2px 4px rgba(28, 25, 23, 0.06), 0 10px 20px -8px rgba(28, 25, 23, 0.18); }
+  .btn-light:active { transform: translateY(0); }
+}
