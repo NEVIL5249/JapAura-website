@@ -25,13 +25,14 @@ section[id] { scroll-margin-top: 96px; }
 @font-face { font-family: 'Roobert'; src: local('Roobert Medium'), local('Roobert-Medium'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Roobert'; src: local('Roobert SemiBold'), local('Roobert-SemiBold'); font-weight: 600; font-display: swap; }
 
-/* Hero: clean warm-white canvas with a saffron "sunrise" glow rising from the bottom.
-   Three bands — white → soft peach → saffron — with many stops so the blend stays smooth. */
+/* Hero: warm-white canvas with the saffron "sunrise" rising from below the fold.
+   The sun's centre sits 100px BELOW the hero's bottom edge; the statement section draws the
+   exact same ellipse with its centre 100px below ITS top edge — so the two meet pixel-perfect. */
 .hero-bg {
   background-color: #fffcf9;
   background-image:
     radial-gradient(
-      90% 62% at 50% 112%,
+      90% 560px at 50% calc(100% + 100px),
       #ef6a1f 0%,
       #f27c34 12%,
       #f6944f 24%,
@@ -43,6 +44,38 @@ section[id] { scroll-margin-top: 96px; }
       rgba(255, 252, 249, 0) 100%
     ),
     linear-gradient(180deg, #ffffff 0%, #fffcf9 45%, #fff6ef 100%);
+}
+
+/* Statement: continues the sun, then lets it set into warm near-black (eased, no seam). */
+.sunset-sky {
+  background-color: #140d09;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgba(160, 60, 16, 0) 0px,
+      rgba(160, 60, 16, 0) 70px,
+      rgba(150, 55, 15, 0.12) 120px,
+      rgba(122, 42, 12, 0.3) 170px,
+      rgba(92, 32, 11, 0.5) 220px,
+      rgba(62, 23, 10, 0.68) 270px,
+      rgba(40, 17, 9, 0.83) 320px,
+      rgba(27, 14, 9, 0.93) 370px,
+      rgba(21, 13, 9, 0.98) 420px,
+      #140d09 470px
+    ),
+    radial-gradient(
+      90% 560px at 50% 100px,
+      #ef6a1f 0%,
+      #f27c34 12%,
+      #f6944f 24%,
+      #f9ad72 36%,
+      #fbc59a 48%,
+      #fdd9bd 60%,
+      #feeadb 72%,
+      rgba(255, 244, 236, 0.6) 84%,
+      rgba(255, 252, 249, 0) 100%
+    ),
+    linear-gradient(180deg, #fff6ef 0px, #fff6ef 100%);
 }
 
 /* Fine grain to prevent gradient banding */
@@ -59,6 +92,18 @@ section[id] { scroll-margin-top: 96px; }
   .fade-up-3 { animation-delay: 0.24s; }
   .fade-up-4 { animation-delay: 0.36s; animation-duration: 1.2s; }
 }
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(6px);
+  transition: opacity 1s cubic-bezier(0.22, 1, 0.36, 1), transform 1s cubic-bezier(0.22, 1, 0.36, 1), filter 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal.is-in { opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { opacity: 1; transform: none; filter: none; transition: none; }
+}
+
 @keyframes fade-up {
   from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: none; }
@@ -109,6 +154,54 @@ section[id] { scroll-margin-top: 96px; }
   .btn-dark:active::before { opacity: 0; }
 
   .btn-sm { @apply h-10 px-5 text-[14px]; }
+
+  /* Light button for dark surfaces */
+  .btn-cream {
+    @apply relative isolate inline-flex h-12 items-center gap-2.5 rounded-full px-6 font-display text-[15px] font-medium text-stone-900;
+    background: linear-gradient(180deg, #fffaf5 0%, #f1e4d8 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 3px rgba(124, 45, 18, 0.12),
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 2px 4px rgba(0, 0, 0, 0.3),
+      0 10px 28px -8px rgba(239, 106, 31, 0.45);
+    transition: box-shadow 250ms ease;
+  }
+  .btn-cream::before {
+    content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+    background: linear-gradient(180deg, #ffffff 0%, #f8eee5 100%);
+    opacity: 0; transition: opacity 250ms ease; pointer-events: none;
+  }
+  .btn-cream:hover::before { opacity: 1; }
+  .btn-cream:hover {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -2px 3px rgba(124, 45, 18, 0.12),
+      0 0 0 1px rgba(255, 255, 255, 0.18),
+      0 3px 6px rgba(0, 0, 0, 0.3),
+      0 14px 36px -8px rgba(239, 106, 31, 0.6);
+  }
+  .btn-cream:active::before { opacity: 0; }
+
+  .btn-cream.btn-sm { @apply h-10 px-5 text-[14px]; }
+
+  /* Quiet glass button for dark surfaces */
+  .btn-ghost {
+    @apply relative inline-flex h-12 items-center rounded-full px-6 font-display text-[15px] font-medium text-[#fbf3ec];
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 0 0 1px rgba(255, 255, 255, 0.12),
+      0 6px 16px -8px rgba(0, 0, 0, 0.5);
+    transition: background-color 250ms ease, box-shadow 250ms ease;
+  }
+  .btn-ghost:hover {
+    background-color: rgba(255, 255, 255, 0.06);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.14),
+      0 0 0 1px rgba(255, 255, 255, 0.2),
+      0 8px 20px -8px rgba(0, 0, 0, 0.6);
+  }
 
   .btn-light {
     @apply text-stone-900;

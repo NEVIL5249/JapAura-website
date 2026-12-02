@@ -24,6 +24,27 @@ export default function App() {
   const screenshots = ['/p1.png', '/p2.png'];
 
   useEffect(() => {
+    const els = document.querySelectorAll('[data-reveal]');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach((el) => el.classList.add('is-in'));
+      return;
+    }
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add('is-in');
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { threshold: 0.35, rootMargin: '0px 0px -10% 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
@@ -71,7 +92,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-white font-sans text-stone-900 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-white font-sans text-stone-900 antialiased">
       {/* Navigation — flat & transparent at the top, morphs into a floating frosted pill on scroll */}
       <header
         className={`fixed inset-x-0 top-0 z-50 px-4 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
@@ -152,7 +173,7 @@ export default function App() {
       <section id="top" className="hero-bg relative overflow-hidden">
         <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-12 px-6 pt-32 lg:min-h-[min(100svh,880px)] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-24">
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-32 sm:pb-28 lg:min-h-[min(100svh,880px)] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-24">
           {/* Copy */}
           <div className="text-center lg:pb-8 lg:text-left">
             <h1 className="fade-up font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.04em] text-stone-900 sm:text-[64px] lg:text-[76px]">
@@ -198,6 +219,23 @@ export default function App() {
               />
             </div>
           </div>
+        </div>
+      </section>
+
+      {/* Statement — calm pause after the hero */}
+      <section className="sunset-sky relative text-center">
+        <div className="grain pointer-events-none absolute inset-0 opacity-[0.12]" aria-hidden="true" />
+
+        <div className="relative mx-auto max-w-4xl px-6 pb-36 pt-[420px] sm:pb-44 sm:pt-[460px]">
+          <h2 className="font-display text-[40px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-6xl lg:text-[76px]">
+            <span data-reveal className="reveal block text-[#fbf3ec]">One Jap at a time.</span>
+            <span data-reveal className="reveal block text-[#fbf3ec]/55" style={{ transitionDelay: '120ms' }}>One mala at a time.</span>
+            <span data-reveal className="reveal block text-saffron-400" style={{ transitionDelay: '240ms' }}>One day at a time.</span>
+          </h2>
+          <p data-reveal className="reveal mx-auto mt-10 max-w-lg text-[17px] leading-[1.7] text-[#c9bcb2]" style={{ transitionDelay: '380ms' }}>
+            No complicated setup. No unnecessary distractions. Just choose your mantra,
+            begin your Jap, and take a moment for yourself.
+          </p>
         </div>
       </section>
 
