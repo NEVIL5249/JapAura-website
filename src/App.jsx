@@ -324,11 +324,11 @@ export default function App() {
         {/* Landing slot for the travelling phone: bottom-left, bleeding off the section edge */}
         <div
           ref={endSlotRef}
-          className="absolute bottom-0 left-[4%] hidden aspect-[720/1481] w-[290px] translate-y-[42%] lg:block xl:left-[7%]"
+          className="absolute bottom-0 left-[4%] hidden aspect-[720/1481] w-[270px] translate-y-[50%] lg:block xl:left-[7%]"
           aria-hidden="true"
         />
 
-        <div className="relative z-40 mx-auto max-w-4xl px-6 pb-32 pt-[300px] text-center sm:pb-40 sm:pt-[330px] lg:pb-[300px] lg:pt-[230px]">
+        <div className="relative z-40 mx-auto max-w-4xl px-6 pb-32 pt-[300px] text-center sm:pb-40 sm:pt-[330px] lg:pb-[150px] lg:pt-[220px]">
           <div>
           <h2 className="font-display text-[40px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-6xl lg:text-[68px] xl:text-[72px]">
             <span data-reveal className="reveal block text-[#fbf3ec]">One Jap at a time.</span>
