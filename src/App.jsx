@@ -186,7 +186,7 @@ export default function App() {
     <div className="min-h-screen overflow-x-clip bg-white font-sans text-stone-900 antialiased">
       {/* Navigation — flat & transparent at the top, morphs into a floating frosted pill on scroll */}
       <header
-        className={`fixed inset-x-0 top-0 z-50 px-4 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`intro-nav fixed inset-x-0 top-0 z-50 px-4 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           scrolled ? 'pt-3' : 'pt-0'
         }`}
       >
@@ -268,42 +268,51 @@ export default function App() {
         <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-32 sm:pb-28 lg:pb-16 lg:min-h-[min(100svh,880px)] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-24">
           {/* Copy */}
           <div className="text-center lg:pb-8 lg:text-left">
-            <h1 className="fade-up font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.04em] text-stone-900 sm:text-[64px] lg:text-[76px]">
-              Nam Jap. Daily.
-              <br />
-              <span className="text-saffron-700">Peacefully.</span>
+            <h1 className="font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.04em] text-stone-900 sm:text-[64px] lg:text-[76px]">
+              <span className="sr-only">Nam Jap. Daily. Peacefully.</span>
+              <span aria-hidden="true">
+                {['Nam', 'Jap.', 'Daily.'].map((w, i) => (
+                  <React.Fragment key={w}>
+                    <span className="intro-word" style={{ '--d': `${120 + i * 90}ms` }}>{w}</span>{' '}
+                  </React.Fragment>
+                ))}
+                <br />
+                <span className="intro-word text-saffron-700" style={{ '--d': '420ms' }}>Peacefully.</span>
+              </span>
             </h1>
 
-            <p className="fade-up fade-up-1 mx-auto mt-6 max-w-[34rem] text-[17px] leading-[1.65] text-stone-600 sm:text-lg lg:mx-0">
+            <p className="intro mx-auto mt-6 max-w-[34rem] text-[17px] leading-[1.65] text-stone-600 sm:text-lg lg:mx-0" style={{ '--d': '620ms' }}>
               A peaceful way to practice Nam Jap, count your Jap, and stay consistent.
               Choose your mantra, begin your Jap, and let JapAura take care of the counting.
             </p>
 
-            <div className="fade-up fade-up-2 mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
-              <button onClick={handleDownload} className="btn-dark group">
+            <div className="mt-9 flex flex-col items-center gap-3 sm:flex-row sm:justify-center lg:justify-start">
+              <button onClick={handleDownload} className="btn-dark intro group" style={{ '--d': '760ms' }}>
                 <PlayStoreIcon size={18} />
                 Download for Android
                 <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5" />
               </button>
-              <a href="#features" className="btn-light">
+              <a href="#features" className="btn-light intro" style={{ '--d': '840ms' }}>
                 See how it works
               </a>
             </div>
           </div>
 
           {/* Phones */}
-          <div className="fade-up fade-up-4 relative h-[400px] sm:h-[520px] lg:h-auto lg:pb-10">
-            <div className="absolute left-1/2 top-1/2 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron-400/40 blur-[110px]" aria-hidden="true" />
+          <div className="relative h-[400px] sm:h-[520px] lg:h-auto lg:pb-10">
+            <div className="intro-glow absolute left-1/2 top-1/2 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron-400/40 blur-[110px]" style={{ '--d': '300ms' }} aria-hidden="true" />
             <div className="relative flex items-start justify-center">
-              <img
+              <div className="intro-phone relative mt-12 w-[44%] max-w-[250px] translate-x-[14%]" style={{ '--d': '480ms' }}>
+                <img
                 src="/screens/mantras.webp"
                 alt="JapAura mantra selection screen"
                 width={720}
                 height={1481}
-                className="relative mt-12 w-[44%] max-w-[250px] -rotate-[7deg] translate-x-[14%] drop-shadow-[0_30px_40px_rgba(124,45,18,0.4)]"
+                className="w-full -rotate-[7deg] drop-shadow-[0_30px_40px_rgba(124,45,18,0.4)]"
               />
+              </div>
               {/* Start slot for the travelling phone (desktop). On mobile the phone simply lives here. */}
-              <div ref={startSlotRef} className="relative z-10 aspect-[720/1481] w-[48%] max-w-[275px] -translate-x-[4%]">
+              <div ref={startSlotRef} className="intro-phone relative z-10 aspect-[720/1481] w-[48%] max-w-[275px] -translate-x-[4%]" style={{ '--d': '620ms' }}>
                 <img
                   src="/screens/counter.webp"
                   alt="JapAura Jap counter screen showing Radhe Radhe at 51 of 108"
@@ -349,13 +358,15 @@ export default function App() {
         className="pointer-events-none absolute left-0 top-0 z-30 hidden origin-center will-change-transform xl:block"
         aria-hidden="true"
       >
-        <img
-          src="/screens/counter.webp"
-          alt=""
-          width={720}
-          height={1481}
-          className="fade-up fade-up-4 w-full drop-shadow-[0_40px_50px_rgba(60,20,5,0.55)]"
-        />
+        <div className="intro-fade" style={{ '--d': '620ms' }}>
+          <img
+            src="/screens/counter.webp"
+            alt=""
+            width={720}
+            height={1481}
+            className="w-full drop-shadow-[0_40px_50px_rgba(60,20,5,0.55)]"
+          />
+        </div>
       </div>
       </div>
 
