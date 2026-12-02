@@ -54,7 +54,7 @@ export default function App() {
   // Lenis smooth scroll + scroll-linked "phone journey" (hero → statement), one rAF loop
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const desktop = window.matchMedia('(min-width: 1024px)');
+    const desktop = window.matchMedia('(min-width: 1280px)');
     const lenis = reduceMotion
       ? null
       : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
@@ -110,7 +110,7 @@ export default function App() {
       const bank = (tx / (Math.hypot(tx, ty) || 1)) * 7;
 
       const scale = lerp(1, e.width / s.width, t);
-      const rot = lerp(3, -11, t) + bank;
+      const rot = lerp(3, -8, t) + bank;
 
       const width = s.width;
       const height = width * PHONE_RATIO;
@@ -309,7 +309,7 @@ export default function App() {
                   alt="JapAura Jap counter screen showing Radhe Radhe at 51 of 108"
                   width={720}
                   height={1481}
-                  className="w-full rotate-[3deg] drop-shadow-[0_40px_50px_rgba(124,45,18,0.5)] lg:invisible"
+                  className="w-full rotate-[3deg] drop-shadow-[0_40px_50px_rgba(124,45,18,0.5)] xl:invisible"
                 />
               </div>
             </div>
@@ -324,7 +324,7 @@ export default function App() {
         {/* Landing slot for the travelling phone: bottom-left, bleeding off the section edge */}
         <div
           ref={endSlotRef}
-          className="absolute bottom-0 left-[4%] hidden aspect-[720/1481] w-[270px] translate-y-[50%] lg:block xl:left-[7%]"
+          className="absolute bottom-0 left-[5%] hidden aspect-[720/1481] w-[clamp(240px,19vw,320px)] translate-y-[28%] xl:block 2xl:left-[5%]"
           aria-hidden="true"
         />
 
@@ -346,7 +346,7 @@ export default function App() {
       {/* The travelling phone — scroll-linked from the hero into the statement (desktop only) */}
       <div
         ref={flyerRef}
-        className="pointer-events-none absolute left-0 top-0 z-30 hidden origin-center will-change-transform lg:block"
+        className="pointer-events-none absolute left-0 top-0 z-30 hidden origin-center will-change-transform xl:block"
         aria-hidden="true"
       >
         <img
