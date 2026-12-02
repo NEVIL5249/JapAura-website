@@ -302,7 +302,7 @@ export default function App() {
           <div className="relative h-[400px] sm:h-[520px] lg:h-auto lg:pb-10">
             <div className="intro-glow absolute left-1/2 top-1/2 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron-400/40 blur-[110px]" style={{ '--d': '300ms' }} aria-hidden="true" />
             <div className="relative flex items-start justify-center">
-              <div className="intro-phone relative mt-12 w-[44%] max-w-[250px] translate-x-[14%]" style={{ '--d': '480ms' }}>
+              <div className="intro-phone relative mt-12 w-[44%] max-w-[250px] translate-x-[14%]" style={{ '--d': '400ms' }}>
                 <img
                 src="/screens/mantras.webp"
                 alt="JapAura mantra selection screen"
@@ -312,7 +312,7 @@ export default function App() {
               />
               </div>
               {/* Start slot for the travelling phone (desktop). On mobile the phone simply lives here. */}
-              <div ref={startSlotRef} className="intro-phone relative z-10 aspect-[720/1481] w-[48%] max-w-[275px] -translate-x-[4%]" style={{ '--d': '620ms' }}>
+              <div ref={startSlotRef} className="intro-phone relative z-10 aspect-[720/1481] w-[48%] max-w-[275px] -translate-x-[4%]" style={{ '--d': '400ms' }}>
                 <img
                   src="/screens/counter.webp"
                   alt="JapAura Jap counter screen showing Radhe Radhe at 51 of 108"
@@ -358,7 +358,7 @@ export default function App() {
         className="pointer-events-none absolute left-0 top-0 z-30 hidden origin-center will-change-transform xl:block"
         aria-hidden="true"
       >
-        <div className="intro-fade" style={{ '--d': '620ms' }}>
+        <div className="intro-fade" style={{ '--d': '400ms' }}>
           <img
             src="/screens/counter.webp"
             alt=""
