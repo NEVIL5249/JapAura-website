@@ -4,6 +4,15 @@ import { Menu, X, ChevronRight, Download, ArrowRight } from 'lucide-react';
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
 
+function supportsWebGL() {
+  try {
+    const c = document.createElement('canvas');
+    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
 function PlayStoreIcon({ size = 18 }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
@@ -23,7 +32,11 @@ export default function App() {
   const journeyRef = useRef(null);
   const startSlotRef = useRef(null);
   const endSlotRef = useRef(null);
-  const flyerRef = useRef(null);
+  const mantrasSlotRef = useRef(null);
+  const canvasRef = useRef(null);
+
+  // Real 3D phones (three.js) when WebGL is available; the plain images are the fallback
+  const [use3D, setUse3D] = useState(() => typeof window !== 'undefined' && supportsWebGL());
 
   const touchStartX = useRef(0);
   const touchEndX = useRef(0);
@@ -51,89 +64,50 @@ export default function App() {
     return () => io.disconnect();
   }, []);
 
-  // Lenis smooth scroll + scroll-linked "phone journey" (hero → statement), one rAF loop
+  // Lenis smooth scroll + the 3D phone scene, driven by one rAF loop
   useEffect(() => {
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const desktop = window.matchMedia('(min-width: 1280px)');
     const lenis = reduceMotion
       ? null
       : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
 
-    const PHONE_RATIO = 1481 / 720;
-    const ease = (t) => -(Math.cos(Math.PI * t) - 1) / 2; // easeInOutSine
-    const lerp = (a, b, t) => a + (b - a) * t;
-    // Cubic bézier point + derivative (1-D)
-    const bez = (a, b, c, d, t) => {
-      const u = 1 - t;
-      return u * u * u * a + 3 * u * u * t * b + 3 * u * t * t * c + t * t * t * d;
-    };
-    const bezD = (a, b, c, d, t) => {
-      const u = 1 - t;
-      return 3 * u * u * (b - a) + 6 * u * t * (c - b) + 3 * t * t * (d - c);
-    };
-    let last = '';
-
-    const updateFlyer = () => {
-      const wrap = journeyRef.current;
-      const start = startSlotRef.current;
-      const end = endSlotRef.current;
-      const flyer = flyerRef.current;
-      if (!wrap || !start || !end || !flyer || !desktop.matches) return;
-
-      const w = wrap.getBoundingClientRect();
-      const s = start.getBoundingClientRect();
-      const e = end.getBoundingClientRect();
-
-      // Centres relative to the journey wrapper
-      const sx = s.left - w.left + s.width / 2;
-      const sy = s.top - w.top + s.height / 2;
-      const ex = e.left - w.left + e.width / 2;
-      const ey = e.top - w.top + e.height / 2;
-
-      // 0 at the top of the page → 1 when the statement's bottom edge meets the viewport bottom
-      const section = end.closest('section').getBoundingClientRect();
-      const endScroll = Math.max(1, section.bottom + window.scrollY - window.innerHeight);
-      const p = Math.min(1, Math.max(0, window.scrollY / endScroll));
-      const t = ease(p);
-
-      // Bézier S-curve: drops straight down out of the hero, glides left through the
-      // sunset, then sinks vertically into its resting spot at the bottom-left.
-      const dy = ey - sy;
-      const c1x = sx, c1y = sy + dy * 0.18;
-      const c2x = ex, c2y = sy + dy * 0.38;
-      const x = bez(sx, c1x, c2x, ex, t);
-      const y = bez(sy, c1y, c2y, ey, t);
-
-      // Bank gently into the curve (zero at both ends, where the path is vertical)
-      const tx = bezD(sx, c1x, c2x, ex, t);
-      const ty = bezD(sy, c1y, c2y, ey, t);
-      const bank = (tx / (Math.hypot(tx, ty) || 1)) * 7;
-
-      const scale = lerp(1, e.width / s.width, t);
-      const rot = lerp(3, -8, t) + bank;
-
-      const width = s.width;
-      const height = width * PHONE_RATIO;
-      const key = `${x.toFixed(2)}|${y.toFixed(2)}|${scale.toFixed(4)}|${rot.toFixed(3)}|${width}`;
-      if (key === last) return;
-      last = key;
-      flyer.style.width = `${width}px`;
-      flyer.style.transform = `translate3d(${x - width / 2}px, ${y - height / 2}px, 0) rotate(${rot}deg) scale(${scale})`;
-    };
+    let scene = null;
+    let cancelled = false;
+    if (use3D && canvasRef.current) {
+      // Loaded lazily so three.js never delays the hero text
+      import('./three/PhoneScene.js')
+        .then(({ createPhoneScene }) => {
+          if (cancelled) return;
+          scene = createPhoneScene({
+            canvas: canvasRef.current,
+            reducedMotion: reduceMotion,
+            els: {
+              get wrap() { return journeyRef.current; },
+              get mantras() { return mantrasSlotRef.current; },
+              get start() { return startSlotRef.current; },
+              get end() { return endSlotRef.current; },
+            },
+          });
+          scene.ready.catch(() => setUse3D(false));
+        })
+        .catch(() => setUse3D(false));
+    }
 
     let id;
     const loop = (time) => {
       lenis?.raf(time);
-      updateFlyer();
+      scene?.tick(time);
       id = requestAnimationFrame(loop);
     };
     id = requestAnimationFrame(loop);
 
     return () => {
+      cancelled = true;
       cancelAnimationFrame(id);
+      scene?.dispose();
       lenis?.destroy();
     };
-  }, []);
+  }, [use3D]);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
@@ -302,23 +276,23 @@ export default function App() {
           <div className="relative h-[400px] sm:h-[520px] lg:h-auto lg:pb-10">
             <div className="intro-glow absolute left-1/2 top-1/2 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron-400/40 blur-[110px]" style={{ '--d': '300ms' }} aria-hidden="true" />
             <div className="relative flex items-start justify-center">
-              <div className="intro-phone relative mt-12 w-[44%] max-w-[250px] translate-x-[14%]" style={{ '--d': '400ms' }}>
+              <div ref={mantrasSlotRef} className="intro-phone relative mt-12 aspect-[720/1481] w-[44%] max-w-[250px] translate-x-[14%]" style={{ '--d': '400ms' }}>
                 <img
                 src="/screens/mantras.webp"
                 alt="JapAura mantra selection screen"
                 width={720}
                 height={1481}
-                className="w-full -rotate-[7deg] drop-shadow-[0_30px_40px_rgba(124,45,18,0.4)]"
+                className={`w-full -rotate-[7deg] drop-shadow-[0_30px_40px_rgba(124,45,18,0.4)] ${use3D ? 'opacity-0' : ''}`}
               />
               </div>
-              {/* Start slot for the travelling phone (desktop). On mobile the phone simply lives here. */}
+              {/* Start slot for the 3D counter phone (its scroll journey starts here on desktop) */}
               <div ref={startSlotRef} className="intro-phone relative z-10 aspect-[720/1481] w-[48%] max-w-[275px] -translate-x-[4%]" style={{ '--d': '400ms' }}>
                 <img
                   src="/screens/counter.webp"
                   alt="JapAura Jap counter screen showing Radhe Radhe at 51 of 108"
                   width={720}
                   height={1481}
-                  className="w-full rotate-[3deg] drop-shadow-[0_40px_50px_rgba(124,45,18,0.5)] xl:invisible"
+                  className={`w-full rotate-[3deg] drop-shadow-[0_40px_50px_rgba(124,45,18,0.5)] ${use3D ? 'opacity-0' : ''}`}
                 />
               </div>
             </div>
@@ -352,22 +326,14 @@ export default function App() {
         </div>
       </section>
 
-      {/* The travelling phone — scroll-linked from the hero into the statement (desktop only) */}
-      <div
-        ref={flyerRef}
-        className="pointer-events-none absolute left-0 top-0 z-30 hidden origin-center will-change-transform xl:block"
-        aria-hidden="true"
-      >
-        <div className="intro-fade" style={{ '--d': '400ms' }}>
-          <img
-            src="/screens/counter.webp"
-            alt=""
-            width={720}
-            height={1481}
-            className="w-full drop-shadow-[0_40px_50px_rgba(60,20,5,0.55)]"
-          />
-        </div>
-      </div>
+      {/* 3D phones — one fixed transparent canvas that tracks the slots above */}
+      {use3D && (
+        <canvas
+          ref={canvasRef}
+          className="pointer-events-none fixed inset-0 z-30 h-full w-full"
+          aria-hidden="true"
+        />
+      )}
       </div>
 
       {/* Features Section */}
