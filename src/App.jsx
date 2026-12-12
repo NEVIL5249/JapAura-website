@@ -36,7 +36,6 @@ export default function App() {
   const canvasRef = useRef(null);
   const howRef = useRef(null);
   const howSlotRef = useRef(null);
-  const howFillRef = useRef(null);
   const lenisRef = useRef(null);
   const [howStep, setHowStep] = useState(0);
 
@@ -127,7 +126,6 @@ export default function App() {
       const total = r.height - window.innerHeight;
       if (total <= 0) return;
       const p = Math.min(1, Math.max(0, -r.top / total));
-      if (howFillRef.current) howFillRef.current.style.transform = `scaleY(${p})`;
       setHowStep(Math.min(2, Math.floor(p * 3)));
     };
     onScroll();
@@ -398,30 +396,60 @@ export default function App() {
                   Three simple steps.
                 </h2>
 
-                <ol className="relative mt-12 pl-8">
-                  <div className="absolute bottom-4 left-0 top-4 w-[2px] overflow-hidden rounded-full bg-stone-900/10" aria-hidden="true">
-                    <div ref={howFillRef} className="h-full w-full origin-top rounded-full bg-saffron-500" style={{ transform: 'scaleY(0)' }} />
-                  </div>
-                  {steps.map((s, i) => (
-                    <li key={s.title}>
-                      <button
-                        type="button"
-                        onClick={() => goToStep(i)}
-                        aria-current={howStep === i ? 'step' : undefined}
-                        className={`block w-full rounded-2xl py-4 text-left transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                          howStep === i ? 'opacity-100' : 'opacity-[0.35] hover:opacity-60'
-                        }`}
-                      >
-                        <span className="font-display text-[14px] font-semibold tabular-nums tracking-[0.04em] text-saffron-700">
-                          0{i + 1}
-                        </span>
-                        <span className="mt-1 block font-display text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-stone-900">
-                          {s.title}
-                        </span>
-                        <span className="mt-2 block max-w-md text-[17px] leading-[1.6] text-stone-600">{s.desc}</span>
-                      </button>
-                    </li>
-                  ))}
+                {/* Steps as beads on a mala thread */}
+                <ol className="mt-12">
+                  {steps.map((s, i) => {
+                    const active = howStep === i;
+                    const done = howStep > i;
+                    const last = i === steps.length - 1;
+                    return (
+                      <li key={s.title} className="relative grid grid-cols-[24px_1fr] gap-x-5">
+                        <div className="relative flex justify-center" aria-hidden="true">
+                          <span
+                            className={`relative z-10 mt-[11px] h-3 w-3 rounded-full border transition-all duration-500 ${
+                              active
+                                ? 'border-saffron-500 bg-saffron-500 shadow-[0_0_0_6px_rgba(242,133,42,0.16)]'
+                                : done
+                                  ? 'border-saffron-500 bg-saffron-500'
+                                  : 'border-stone-300 bg-[#fbf7f2]'
+                            }`}
+                          />
+                          {!last && (
+                            <span className="absolute -bottom-[11px] top-[23px] w-px bg-stone-900/10">
+                              <span
+                                className={`block h-full w-full origin-top bg-saffron-500 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                                  done ? 'scale-y-100' : 'scale-y-0'
+                                }`}
+                              />
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => goToStep(i)}
+                          aria-current={active ? 'step' : undefined}
+                          className={`group text-left ${last ? '' : 'pb-9'}`}
+                        >
+                          <span
+                            className={`block font-display text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] transition-colors duration-500 ${
+                              active ? 'text-stone-900' : 'text-stone-400 group-hover:text-stone-600'
+                            }`}
+                          >
+                            {s.title}
+                          </span>
+                          <span
+                            className={`grid transition-[grid-template-rows,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                              active ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                            }`}
+                          >
+                            <span className="overflow-hidden">
+                              <span className="block max-w-md pt-2 text-[17px] leading-[1.6] text-stone-600">{s.desc}</span>
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
                 </ol>
               </div>
 
@@ -448,14 +476,6 @@ export default function App() {
                       />
                     ))}
                 </div>
-                <div className="relative mt-8 flex gap-2" aria-hidden="true">
-                  {steps.map((s, i) => (
-                    <span
-                      key={s.title}
-                      className={`h-1.5 rounded-full transition-all duration-500 ${howStep === i ? 'w-6 bg-saffron-500' : 'w-1.5 bg-stone-900/15'}`}
-                    />
-                  ))}
-                </div>
               </div>
             </div>
           </div>
@@ -468,7 +488,7 @@ export default function App() {
               </h2>
             </div>
             <ol className="mx-auto mt-16 max-w-md space-y-20">
-              {steps.map((s, i) => (
+              {steps.map((s) => (
                 <li key={s.title} data-reveal className="reveal text-center">
                   <img
                     src={s.img}
@@ -478,8 +498,7 @@ export default function App() {
                     loading="lazy"
                     className="mx-auto w-[min(60vw,240px)] drop-shadow-[0_30px_40px_rgba(124,45,18,0.3)]"
                   />
-                  <span className="mt-8 block font-display text-[14px] font-semibold tabular-nums tracking-[0.04em] text-saffron-700">0{i + 1}</span>
-                  <h3 className="mt-1 font-display text-[26px] font-semibold tracking-[-0.025em] text-stone-900">{s.title}</h3>
+                  <h3 className="mt-8 font-display text-[26px] font-semibold tracking-[-0.025em] text-stone-900">{s.title}</h3>
                   <p className="mx-auto mt-2 max-w-xs text-[16px] leading-[1.6] text-stone-600">{s.desc}</p>
                 </li>
               ))}
