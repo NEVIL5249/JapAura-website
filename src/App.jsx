@@ -34,6 +34,11 @@ export default function App() {
   const endSlotRef = useRef(null);
   const mantrasSlotRef = useRef(null);
   const canvasRef = useRef(null);
+  const howRef = useRef(null);
+  const howSlotRef = useRef(null);
+  const howFillRef = useRef(null);
+  const lenisRef = useRef(null);
+  const [howStep, setHowStep] = useState(0);
 
   // Real 3D phones (three.js) when WebGL is available; the plain images are the fallback
   const [use3D, setUse3D] = useState(() => typeof window !== 'undefined' && supportsWebGL());
@@ -70,6 +75,7 @@ export default function App() {
     const lenis = reduceMotion
       ? null
       : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
+    lenisRef.current = lenis;
 
     let scene = null;
     let cancelled = false;
@@ -86,6 +92,8 @@ export default function App() {
               get mantras() { return mantrasSlotRef.current; },
               get start() { return startSlotRef.current; },
               get end() { return endSlotRef.current; },
+              get how() { return howSlotRef.current; },
+              get howSection() { return howRef.current; },
             },
           });
           scene.ready.catch(() => setUse3D(false));
@@ -106,8 +114,40 @@ export default function App() {
       cancelAnimationFrame(id);
       scene?.dispose();
       lenis?.destroy();
+      lenisRef.current = null;
     };
   }, [use3D]);
+
+  // "How it works": scroll progress through the pinned section → active step + progress line
+  useEffect(() => {
+    const onScroll = () => {
+      const el = howRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const total = r.height - window.innerHeight;
+      if (total <= 0) return;
+      const p = Math.min(1, Math.max(0, -r.top / total));
+      if (howFillRef.current) howFillRef.current.style.transform = `scaleY(${p})`;
+      setHowStep(Math.min(2, Math.floor(p * 3)));
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
+  const goToStep = (i) => {
+    const el = howRef.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const total = el.offsetHeight - window.innerHeight;
+    const y = top + (total * (i + 0.5)) / 3;
+    if (lenisRef.current) lenisRef.current.scrollTo(y, { duration: 1.2 });
+    else window.scrollTo({ top: y, behavior: 'smooth' });
+  };
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 24);
@@ -122,6 +162,12 @@ export default function App() {
     return () => clearInterval(interval);
   }, [screenshots.length]);
 
+
+  const steps = [
+    { title: 'Choose your mantra', desc: 'Pick the name you love to chant.', img: '/screens/mantras.webp', alt: 'JapAura mantra selection screen' },
+    { title: 'Tap anywhere to count', desc: 'Tap anywhere on the screen to count.', img: '/screens/counter.webp', alt: 'JapAura counter screen' },
+    { title: 'Complete your mala', desc: 'Chant at your own pace and complete your mala. JapAura counts every one.', img: '/screens/counter.webp', alt: 'JapAura counter screen with mala progress' },
+  ];
 
   const features = [
     { icon: "📿", title: "Mantra Counting", desc: "Track repetitions with the traditional 108 bead mala system" },
@@ -266,7 +312,7 @@ export default function App() {
                 Download for Android
                 <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-0.5" />
               </button>
-              <a href="#features" className="btn-light intro" style={{ '--d': '840ms' }}>
+              <a href="#how-it-works" className="btn-light intro" style={{ '--d': '840ms' }}>
                 See how it works
               </a>
             </div>
@@ -334,6 +380,112 @@ export default function App() {
           aria-hidden="true"
         />
       )}
+      </div>
+
+      {/* How it works — pinned walkthrough on desktop, stacked steps on mobile */}
+      <div className="bg-[#140d09]">
+        <section
+          id="how-it-works"
+          ref={howRef}
+          aria-labelledby="how-title"
+          className="relative rounded-t-[40px] bg-gradient-to-b from-[#fbf7f2] via-[#fbf7f2] to-white sm:rounded-t-[56px] lg:h-[300vh]"
+        >
+          {/* Desktop */}
+          <div className="hidden h-screen items-center lg:sticky lg:top-0 lg:flex">
+            <div className="mx-auto grid w-full max-w-6xl grid-cols-[1.05fr_1fr] items-center gap-10 px-6 pt-16">
+              <div>
+                <h2 id="how-title" data-reveal className="reveal font-display text-[56px] font-semibold leading-[1.05] tracking-[-0.035em] text-stone-900" style={{ transitionDelay: '100ms' }}>
+                  Three simple steps.
+                </h2>
+
+                <ol className="relative mt-12 pl-8">
+                  <div className="absolute bottom-4 left-0 top-4 w-[2px] overflow-hidden rounded-full bg-stone-900/10" aria-hidden="true">
+                    <div ref={howFillRef} className="h-full w-full origin-top rounded-full bg-saffron-500" style={{ transform: 'scaleY(0)' }} />
+                  </div>
+                  {steps.map((s, i) => (
+                    <li key={s.title}>
+                      <button
+                        type="button"
+                        onClick={() => goToStep(i)}
+                        aria-current={howStep === i ? 'step' : undefined}
+                        className={`block w-full rounded-2xl py-4 text-left transition-opacity duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          howStep === i ? 'opacity-100' : 'opacity-[0.35] hover:opacity-60'
+                        }`}
+                      >
+                        <span className="font-display text-[14px] font-semibold tabular-nums tracking-[0.04em] text-saffron-700">
+                          0{i + 1}
+                        </span>
+                        <span className="mt-1 block font-display text-[28px] font-semibold leading-[1.2] tracking-[-0.025em] text-stone-900">
+                          {s.title}
+                        </span>
+                        <span className="mt-2 block max-w-md text-[17px] leading-[1.6] text-stone-600">{s.desc}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+
+              <div className="relative flex flex-col items-center">
+                <div className="absolute left-1/2 top-1/2 h-[70%] w-[90%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron-300/40 blur-[100px]" aria-hidden="true" />
+                {/* Slot for the 3D phone (images are the no-WebGL fallback) */}
+                <div
+                  ref={howSlotRef}
+                  className="relative aspect-[720/1481]"
+                  style={{ width: 'min(300px, 22vw, calc((100svh - 230px) * 0.486))' }}
+                >
+                  {!use3D &&
+                    [steps[0], steps[1]].map((s, i) => (
+                      <img
+                        key={s.img}
+                        src={s.img}
+                        alt={s.alt}
+                        width={720}
+                        height={1481}
+                        loading="lazy"
+                        className={`absolute inset-0 w-full drop-shadow-[0_30px_40px_rgba(124,45,18,0.3)] transition-opacity duration-700 ${
+                          (howStep === 0 ? 0 : 1) === i ? 'opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                    ))}
+                </div>
+                <div className="relative mt-8 flex gap-2" aria-hidden="true">
+                  {steps.map((s, i) => (
+                    <span
+                      key={s.title}
+                      className={`h-1.5 rounded-full transition-all duration-500 ${howStep === i ? 'w-6 bg-saffron-500' : 'w-1.5 bg-stone-900/15'}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Mobile & tablet */}
+          <div className="px-6 pb-24 pt-20 sm:pt-24 lg:hidden">
+            <div className="text-center">
+              <h2 data-reveal className="reveal font-display text-[40px] font-semibold leading-[1.08] tracking-[-0.035em] text-stone-900 sm:text-5xl" style={{ transitionDelay: '100ms' }}>
+                Three simple steps.
+              </h2>
+            </div>
+            <ol className="mx-auto mt-16 max-w-md space-y-20">
+              {steps.map((s, i) => (
+                <li key={s.title} data-reveal className="reveal text-center">
+                  <img
+                    src={s.img}
+                    alt={s.alt}
+                    width={720}
+                    height={1481}
+                    loading="lazy"
+                    className="mx-auto w-[min(60vw,240px)] drop-shadow-[0_30px_40px_rgba(124,45,18,0.3)]"
+                  />
+                  <span className="mt-8 block font-display text-[14px] font-semibold tabular-nums tracking-[0.04em] text-saffron-700">0{i + 1}</span>
+                  <h3 className="mt-1 font-display text-[26px] font-semibold tracking-[-0.025em] text-stone-900">{s.title}</h3>
+                  <p className="mx-auto mt-2 max-w-xs text-[16px] leading-[1.6] text-stone-600">{s.desc}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
       </div>
 
       {/* Features Section */}
