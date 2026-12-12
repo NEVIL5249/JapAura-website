@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { Menu, X, ChevronRight, Download, ArrowRight } from 'lucide-react';
 import Lenis from 'lenis';
+import Features from './components/Features.jsx';
+import Mantras from './components/Mantras.jsx';
+import TryIt from './components/TryIt.jsx';
 import 'lenis/dist/lenis.css';
 
 function supportsWebGL() {
@@ -36,6 +39,7 @@ export default function App() {
   const canvasRef = useRef(null);
   const howRef = useRef(null);
   const howSlotRef = useRef(null);
+  const howListRef = useRef(null);
   const lenisRef = useRef(null);
   const [howStep, setHowStep] = useState(0);
 
@@ -126,6 +130,7 @@ export default function App() {
       const total = r.height - window.innerHeight;
       if (total <= 0) return;
       const p = Math.min(1, Math.max(0, -r.top / total));
+      howListRef.current?.style.setProperty('--seg', (p * 3).toFixed(3));
       setHowStep(Math.min(2, Math.floor(p * 3)));
     };
     onScroll();
@@ -166,23 +171,6 @@ export default function App() {
     { title: 'Tap anywhere to count', desc: 'Tap anywhere on the screen to count.', img: '/screens/counter.webp', alt: 'JapAura counter screen' },
     { title: 'Complete your mala', desc: 'Chant at your own pace and complete your mala. JapAura counts every one.', img: '/screens/counter.webp', alt: 'JapAura counter screen with mala progress' },
   ];
-
-  const features = [
-    { icon: "📿", title: "Mantra Counting", desc: "Track repetitions with the traditional 108 bead mala system" },
-    { icon: "🎶", title: "Background Audio", desc: "Immerse yourself with soothing mantra soundtracks" },
-    { icon: "🎨", title: "Dynamic Themes", desc: "Each mantra has its own beautiful, unique interface" },
-    { icon: "📈", title: "Progress Tracking", desc: "Monitor your daily counts, completed malas, and streaks" },
-    { icon: "🔄", title: "Simple Interaction", desc: "Just tap anywhere on screen to count - no complicated buttons" },
-    { icon: "🔔", title: "Smart Reminders", desc: "Gentle notifications to maintain your spiritual practice" }
-  ];
-
-  const mantras = [
-    { name: "Radhe Radhe", color: "from-amber-600 to-amber-400", desc: "Divine love" },
-    { name: "Om Namah Shivay", color: "from-blue-600 to-blue-400", desc: "Inner peace" },
-    { name: "Shree Ram Jay Ram", color: "from-orange-600 to-orange-400", desc: "Devotion" },
-    { name: "Om Namo Bhagwate", color: "from-purple-600 to-purple-400", desc: "Surrender" }
-  ];
-
 
   const navLinks = [
     { href: '#features', label: 'Features' },
@@ -386,7 +374,7 @@ export default function App() {
           id="how-it-works"
           ref={howRef}
           aria-labelledby="how-title"
-          className="relative rounded-t-[40px] bg-gradient-to-b from-[#fbf7f2] via-[#fbf7f2] to-white sm:rounded-t-[56px] lg:h-[300vh]"
+          className="relative rounded-t-[40px] bg-[#fbf7f2] sm:rounded-t-[56px] lg:h-[300vh]"
         >
           {/* Desktop */}
           <div className="hidden h-screen items-center lg:sticky lg:top-0 lg:flex">
@@ -396,31 +384,24 @@ export default function App() {
                   Three simple steps.
                 </h2>
 
-                {/* Steps as beads on a mala thread */}
-                <ol className="mt-12">
+                {/* Steps strung like a mala: the small beads light up one by one as you scroll */}
+                <ol ref={howListRef} className="mala mt-12">
                   {steps.map((s, i) => {
                     const active = howStep === i;
-                    const done = howStep > i;
                     const last = i === steps.length - 1;
                     return (
                       <li key={s.title} className="relative grid grid-cols-[24px_1fr] gap-x-5">
                         <div className="relative flex justify-center" aria-hidden="true">
-                          <span
-                            className={`relative z-10 mt-[11px] h-3 w-3 rounded-full border transition-all duration-500 ${
-                              active
-                                ? 'border-saffron-500 bg-saffron-500 shadow-[0_0_0_6px_rgba(242,133,42,0.16)]'
-                                : done
-                                  ? 'border-saffron-500 bg-saffron-500'
-                                  : 'border-stone-300 bg-[#fbf7f2]'
-                            }`}
-                          />
+                          <span className="relative z-10 mt-[10px] h-3.5 w-3.5">
+                            {active && <span className="bead-halo" />}
+                            <span className="bead bead-lg" style={{ '--t': i - 0.05 }} />
+                          </span>
                           {!last && (
-                            <span className="absolute -bottom-[11px] top-[23px] w-px bg-stone-900/10">
-                              <span
-                                className={`block h-full w-full origin-top bg-saffron-500 transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                                  done ? 'scale-y-100' : 'scale-y-0'
-                                }`}
-                              />
+                            <span className="absolute -bottom-[10px] top-[26px] flex w-full flex-col items-center justify-evenly">
+                              <span className="mala-thread absolute inset-y-0 left-1/2 w-px -translate-x-1/2" />
+                              {[0, 1, 2, 3, 4].map((j) => (
+                                <span key={j} className="bead bead-sm" style={{ '--t': i + 0.1 + j * 0.2 }} />
+                              ))}
                             </span>
                           )}
                         </div>
@@ -507,33 +488,14 @@ export default function App() {
         </section>
       </div>
 
-      {/* Features Section */}
-      <section id="features" className="py-24 px-6 bg-gradient-to-b from-white to-gray-50">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="inline-block mb-4">
-              <span className="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold">
-                POWERFUL FEATURES
-              </span>
-            </div>
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
-              Everything You Need for Daily Practice
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              JapAura blends ancient tradition with modern technology for a seamless spiritual experience
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-8">
-            {features.map((feature, idx) => (
-              <div key={idx} className="group bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-300 hover:-translate-y-2 border border-gray-100">
-                <div className="text-5xl mb-4 group-hover:scale-110 transition-transform">{feature.icon}</div>
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">{feature.title}</h3>
-                <p className="text-gray-600 leading-relaxed">{feature.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* Features — bento grid */}
+      <Features />
+
+      {/* Mantras — deity artwork cards */}
+      <Mantras />
+
+      {/* Try it here — a working counter */}
+      <TryIt />
 
       {/* App Experience Carousel */}
       <section id="experience" className="py-20 px-6 bg-gradient-to-b from-gray-50 to-white">
@@ -578,37 +540,6 @@ export default function App() {
                 />
               ))}
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Mantras Showcase */}
-      <section id="mantras" className="py-24 px-6 bg-white">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-16">
-            <div className="inline-block mb-4">
-              <span className="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold">
-                SACRED MANTRAS
-              </span>
-            </div>
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">
-              Unique Themes for Each Mantra
-            </h2>
-            <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-              Every mantra features its own carefully crafted visual theme and audio backdrop
-            </p>
-          </div>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {mantras.map((mantra, idx) => (
-              <div key={idx} className={`relative overflow-hidden rounded-3xl p-8 min-h-[280px] flex flex-col items-center justify-center bg-gradient-to-br ${mantra.color} text-white shadow-xl hover:shadow-2xl transition-all hover:scale-105 cursor-pointer group`}>
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-all" />
-                <div className="relative z-10 text-center">
-                  <div className="text-2xl font-bold mb-3">{mantra.name}</div>
-                  <div className="opacity-90 text-sm mb-4 italic">{mantra.desc}</div>
-                  <div className="text-xs opacity-75">Tap to begin counting</div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

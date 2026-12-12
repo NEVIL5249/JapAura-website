@@ -259,3 +259,96 @@ section[id] { scroll-margin-top: 96px; }
   }
   .btn-light:active::before { opacity: 0; }
 }
+
+/* ---------- Mala beads ("How it works" steps) ----------
+   --seg (0–3) is the scroll progress through the section, set on .mala from JS.
+   Each bead has a threshold --t; once --seg passes it the bead fills with saffron. */
+.mala { --seg: 0; }
+.bead {
+  position: relative;
+  display: block;
+  border-radius: 9999px;
+  --lit: clamp(0, calc((var(--seg) - var(--t)) * 14), 1);
+  /* unlit: pale sandalwood */
+  background: radial-gradient(circle at 35% 30%, #fffaf4 0%, #eadccb 45%, #c4ad95 100%);
+  box-shadow: inset 0 -1px 1px rgba(120, 80, 40, 0.18), 0 1px 2px rgba(120, 70, 30, 0.16);
+}
+.bead::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  /* lit: glossy saffron */
+  background: radial-gradient(circle at 35% 30%, #fde3c6 0%, #f4a564 40%, #e07f3c 78%, #c46a2e 100%);
+  opacity: var(--lit);
+  box-shadow: 0 0 calc(var(--lit) * 3px) rgba(242, 133, 42, calc(var(--lit) * 0.18));
+}
+.bead-lg { width: 14px; height: 14px; }
+.bead-sm {
+  width: 7px;
+  height: 7px;
+  transform: scale(calc(0.8 + var(--lit) * 0.2));
+}
+.mala-thread {
+  background: linear-gradient(to bottom, rgba(185, 75, 20, 0.4), rgba(185, 75, 20, 0.22));
+}
+.bead-halo {
+  position: absolute;
+  inset: -6px;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(242, 133, 42, 0.16) 0%, rgba(242, 133, 42, 0) 70%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bead-sm { transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  .bead-halo { animation: bead-breathe 3.2s ease-in-out infinite; }
+}
+@keyframes bead-breathe {
+  0%, 100% { transform: scale(0.9); opacity: 0.6; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+/* ---------- Features bento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .tap-ripple { animation: tap-ripple 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .tap-dot { animation: tap-dot 0.6s ease-out both; }
+  .count-pop { animation: count-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .notif-in { animation: notif-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .art-drift { animation: art-drift 18s ease-in-out infinite alternate; }
+}
+.tap-ripple { border: 1.5px solid rgba(255, 255, 255, 0.7); opacity: 0; }
+.tap-dot { background: rgba(255, 255, 255, 0.4); opacity: 0; }
+@keyframes tap-ripple {
+  from { opacity: 0.9; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.6); }
+}
+@keyframes tap-dot {
+  0% { opacity: 0; transform: scale(0.6); }
+  25% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.9); }
+}
+@keyframes count-pop {
+  from { opacity: 0.5; transform: translateY(3px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes notif-in {
+  from { opacity: 0; transform: translateY(-14px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes art-drift {
+  from { transform: scale(1.02) translate3d(0, 0, 0); }
+  to { transform: scale(1.09) translate3d(-1.5%, 1%, 0); }
+}
+
+/* ---------- Mantras strip ---------- */
+.no-scrollbar { scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* ---------- Try it here ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .mala-flash { animation: mala-flash 1.1s cubic-bezier(0.22, 1, 0.36, 1) both; transform-origin: 200px 262px; }
+}
+.mala-flash { opacity: 0; }
+@keyframes mala-flash {
+  from { opacity: 0.9; transform: scale(1); }
+  to { opacity: 0; transform: scale(1.18); }
+}
