@@ -1,5 +1,16 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronDown, Mail } from 'lucide-react';
+import SiteHeader from '../components/SiteHeader.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
+
+const NAV_LINKS = [
+  { href: '/#features', label: 'Features' },
+  { href: '/#mantras', label: 'Mantras' },
+  { href: '/#try', label: 'Try it' },
+  { href: '/#faq', label: 'FAQ' },
+  { href: 'https://nevilgadhia.in', label: 'Contact', external: true },
+];
 
 const sections = [
   {
@@ -194,12 +205,12 @@ const sections = [
     after: [
       <>
         The current App architecture uses Flutter libraries including{' '}
-        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">shared_preferences</code>,{' '}
-        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">audioplayers</code>,{' '}
-        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">vibration</code>,{' '}
-        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">flutter_local_notifications</code>,{' '}
-        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">timezone</code>, and{' '}
-        <code className="rounded bg-neutral-100 px-1.5 py-0.5 font-mono text-[13.5px] text-neutral-800">fl_chart</code>{' '}
+        <code className="rounded-md bg-stone-900/[0.05] px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">shared_preferences</code>,{' '}
+        <code className="rounded-md bg-stone-900/[0.05] px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">audioplayers</code>,{' '}
+        <code className="rounded-md bg-stone-900/[0.05] px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">vibration</code>,{' '}
+        <code className="rounded-md bg-stone-900/[0.05] px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">flutter_local_notifications</code>,{' '}
+        <code className="rounded-md bg-stone-900/[0.05] px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">timezone</code>, and{' '}
+        <code className="rounded-md bg-stone-900/[0.05] px-1.5 py-0.5 font-mono text-[13.5px] text-stone-800">fl_chart</code>{' '}
         for these purposes.
       </>,
       'These libraries are used to provide the functionality described in this Privacy Policy.',
@@ -296,12 +307,14 @@ const sections = [
   },
 ];
 
+const BODY = 'text-[16.5px] leading-[1.8] text-stone-600';
+
 function PolicyList({ items }) {
   return (
-    <ul className="my-5 space-y-2 pl-0 list-none">
+    <ul className="my-5 space-y-2.5">
       {items.map((item) => (
-        <li key={item} className="flex gap-3 text-[16.5px] leading-relaxed text-neutral-700">
-          <span className="mt-[0.7em] h-[5px] w-[5px] shrink-0 rounded-full bg-neutral-400" aria-hidden="true" />
+        <li key={item} className={`flex gap-3.5 ${BODY}`}>
+          <span className="mt-[0.72em] h-1.5 w-1.5 shrink-0 rounded-full bg-saffron-400" aria-hidden="true" />
           <span>{item}</span>
         </li>
       ))}
@@ -312,13 +325,62 @@ function PolicyList({ items }) {
 function PolicyParagraphs({ items }) {
   if (!items?.length) return null;
   return items.map((text, index) => (
-    <p key={index} className="mt-4 text-[16.5px] leading-[1.8] text-neutral-700 first:mt-0">
+    <p key={index} className={`mt-4 first:mt-0 ${BODY}`}>
       {text}
     </p>
   ));
 }
 
+/* Highlights the section currently being read in the contents list */
+function useActiveSection(ids) {
+  const [active, setActive] = useState(ids[0]);
+  useEffect(() => {
+    const els = ids.map((id) => document.getElementById(id)).filter(Boolean);
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) setActive(e.target.id);
+        });
+      },
+      { rootMargin: '-25% 0px -65% 0px' }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [ids]);
+  return active;
+}
+
+const SECTION_IDS = sections.map((s) => s.id);
+
+function Contents({ active, onNavigate }) {
+  return (
+    <ol className="space-y-px">
+      {sections.map((section) => {
+        const on = active === section.id;
+        return (
+          <li key={section.id}>
+            <a
+              href={`#${section.id}`}
+              onClick={onNavigate}
+              aria-current={on ? 'location' : undefined}
+              className={`flex gap-3 rounded-lg px-3 py-[5px] text-[14px] leading-snug transition-colors ${
+                on ? 'bg-stone-900/[0.05] font-medium text-stone-900' : 'text-stone-500 hover:text-stone-900'
+              }`}
+            >
+              <span className={`w-5 shrink-0 tabular-nums ${on ? 'text-saffron-600' : 'text-stone-400'}`}>{section.number}</span>
+              <span>{section.title}</span>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export default function PrivacyPolicy() {
+  const active = useActiveSection(SECTION_IDS);
+  const [tocOpen, setTocOpen] = useState(false);
+
   useEffect(() => {
     const previousTitle = document.title;
     const previousScrollBehavior = document.documentElement.style.scrollBehavior;
@@ -332,128 +394,147 @@ export default function PrivacyPolicy() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-white text-neutral-800 antialiased">
-      <main className="px-5 py-12 sm:px-8 sm:py-16 md:py-20">
-        <article className="policy-document mx-auto max-w-[720px]">
-          <header className="text-center">
-            <Link to="/" className="inline-flex items-center gap-3 transition-opacity hover:opacity-80">
-              <img src="/logo.png" alt="" className="h-11 w-11 object-contain" />
-              <span className="text-[1.65rem] font-semibold tracking-tight text-neutral-900">JapAura</span>
-            </Link>
+    <div className="min-h-screen overflow-x-clip bg-[#fbf7f2] font-sans text-stone-900 antialiased">
+      <SiteHeader links={NAV_LINKS} logoHref="/" />
 
-            <h1 className="mt-10 text-[2rem] font-semibold tracking-tight text-neutral-900 sm:text-[2.35rem]">
+      <main>
+        {/* Page header */}
+        <header className="page-hero-bg px-6 pb-16 pt-36 sm:pb-24 sm:pt-44">
+          <div className="mx-auto max-w-6xl">
+            <nav aria-label="Breadcrumb" className="text-[14px] text-stone-500">
+              <Link to="/" className="transition-colors hover:text-stone-900">
+                Home
+              </Link>
+              <span className="mx-2 text-stone-300" aria-hidden="true">/</span>
+              <span className="text-stone-700" aria-current="page">Privacy Policy</span>
+            </nav>
+            <h1 className="mt-5 font-display text-[44px] font-semibold leading-[1.05] tracking-[-0.035em] text-stone-900 sm:text-[60px] lg:text-[68px]">
               Privacy Policy
             </h1>
-            <p className="mt-3 text-sm text-neutral-500">
-              Last Updated: <time dateTime="2026-08-31">August 31, 2026</time>
-            </p>
-          </header>
-
-          <hr className="mt-10 border-neutral-200" />
-
-          <div className="mt-10 space-y-5 text-[16.5px] leading-[1.8] text-neutral-700">
-            <p>
-              JapAura (“JapAura”, “we”, “us”, or “our”) respects your privacy and is committed to
-              protecting your personal information.
-            </p>
-            <p>
-              This Privacy Policy explains how JapAura handles information when you use the JapAura
-              mobile application (the “App”) and related services.
-            </p>
-            <p>
-              JapAura is designed as a simple and private companion for mantra chanting, japa
-              counting, mala tracking, practice progress, reminders, and related spiritual practice
-              features.
-            </p>
-            <p>
-              By using JapAura, you acknowledge the practices described in this Privacy Policy.
+            <p className="mt-5 text-[15px] text-stone-500">
+              Last Updated: <time dateTime="2026-08-31" className="text-stone-700">August 31, 2026</time>
             </p>
           </div>
+        </header>
 
-          <nav aria-label="Table of contents" className="mt-12 border-y border-neutral-200 py-7">
-            <p className="text-sm font-semibold text-neutral-900">Contents</p>
-            <ol className="mt-4 space-y-2">
-              {sections.map((section) => (
-                <li key={section.id}>
-                  <a
-                    href={`#${section.id}`}
-                    className="group flex gap-3 text-[15px] leading-snug text-neutral-600 transition-colors hover:text-neutral-900"
-                  >
-                    <span className="w-6 shrink-0 tabular-nums text-neutral-400">
-                      {section.number}.
-                    </span>
-                    <span className="underline-offset-4 group-hover:underline">{section.title}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+        <div className="border-t border-stone-900/[0.08] px-6">
+          <div className="mx-auto grid max-w-6xl gap-12 pb-24 pt-12 sm:pb-32 sm:pt-16 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-20">
+            {/* Contents — sticky on desktop */}
+            <aside className="hidden lg:block">
+              <nav aria-label="Table of contents" className="sticky top-24">
+                <p className="px-3 text-[13px] font-medium uppercase tracking-[0.08em] text-stone-400">On this page</p>
+                <div className="no-scrollbar mt-3 max-h-[calc(100vh-10rem)] overflow-y-auto pb-4">
+                  <Contents active={active} />
+                </div>
+              </nav>
+            </aside>
 
-          <div>
-            {sections.map((section) => (
-              <section key={section.id} id={section.id} className="scroll-mt-8 border-b border-neutral-200 py-10 last:border-b-0">
-                <h2 className="text-[1.35rem] font-semibold leading-snug tracking-tight text-neutral-900">
-                  {section.number}. {section.title}
-                </h2>
+            <article className="min-w-0 max-w-[720px]">
+              {/* Introduction */}
+              <div className="space-y-5 text-[17px] leading-[1.75] text-stone-700 sm:text-[18px]">
+                <p>
+                  JapAura (“JapAura”, “we”, “us”, or “our”) respects your privacy and is committed to
+                  protecting your personal information.
+                </p>
+                <p>
+                  This Privacy Policy explains how JapAura handles information when you use the JapAura
+                  mobile application (the “App”) and related services.
+                </p>
+                <p>
+                  JapAura is designed as a simple and private companion for mantra chanting, japa
+                  counting, mala tracking, practice progress, reminders, and related spiritual practice
+                  features.
+                </p>
+                <p>By using JapAura, you acknowledge the practices described in this Privacy Policy.</p>
+              </div>
 
-                {section.intro && (
-                  <div className="mt-4">
-                    <PolicyParagraphs items={section.intro} />
+              {/* Contents — collapsible on mobile and tablet */}
+              <nav aria-label="Table of contents" className="mt-10 rounded-2xl border border-stone-900/[0.08] bg-[#fffdf9] lg:hidden">
+                <button
+                  type="button"
+                  onClick={() => setTocOpen(!tocOpen)}
+                  aria-expanded={tocOpen}
+                  aria-controls="toc-mobile"
+                  className="flex w-full items-center justify-between px-5 py-4 text-left font-display text-[16px] font-medium text-stone-900"
+                >
+                  Contents
+                  <ChevronDown size={18} className={`text-stone-500 transition-transform duration-300 ${tocOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {tocOpen && (
+                  <div id="toc-mobile" className="border-t border-stone-900/[0.06] px-2 py-3">
+                    <Contents active={active} onNavigate={() => setTocOpen(false)} />
                   </div>
                 )}
+              </nav>
 
-                {section.paragraphs && (
-                  <div className="mt-4">
-                    <PolicyParagraphs items={section.paragraphs} />
-                  </div>
-                )}
+              {/* Sections */}
+              <div className="mt-6">
+                {sections.map((section) => (
+                  <section key={section.id} id={section.id} className="scroll-mt-28 border-b border-stone-900/[0.08] py-12 last:border-b-0">
+                    <h2 className="flex items-baseline gap-3 font-display text-[24px] font-semibold leading-snug tracking-[-0.02em] text-stone-900 sm:text-[26px]">
+                      <span className="text-[17px] tabular-nums text-saffron-600">{section.number}.</span>
+                      <span>{section.title}</span>
+                    </h2>
 
-                {section.list && <PolicyList items={section.list} />}
-                {section.after && <PolicyParagraphs items={section.after} />}
-                {section.list2 && <PolicyList items={section.list2} />}
-                {section.closing && <PolicyParagraphs items={section.closing} />}
+                    {section.intro && (
+                      <div className="mt-5">
+                        <PolicyParagraphs items={section.intro} />
+                      </div>
+                    )}
 
-                {section.subsections?.map((sub) => (
-                  <div key={sub.id} id={sub.id} className="mt-8 scroll-mt-8">
-                    <h3 className="text-base font-semibold text-neutral-900">
-                      {sub.number} {sub.title}
-                    </h3>
-                    <div className="mt-3">
-                      <PolicyParagraphs items={sub.paragraphs} />
-                    </div>
-                    {sub.list && <PolicyList items={sub.list} />}
-                    {sub.after && <PolicyParagraphs items={sub.after} />}
-                  </div>
+                    {section.paragraphs && (
+                      <div className="mt-5">
+                        <PolicyParagraphs items={section.paragraphs} />
+                      </div>
+                    )}
+
+                    {section.list && <PolicyList items={section.list} />}
+                    {section.after && <PolicyParagraphs items={section.after} />}
+                    {section.list2 && <PolicyList items={section.list2} />}
+                    {section.closing && <PolicyParagraphs items={section.closing} />}
+
+                    {section.subsections?.map((sub) => (
+                      <div key={sub.id} id={sub.id} className="mt-10 scroll-mt-28">
+                        <h3 className="font-display text-[18px] font-semibold tracking-[-0.01em] text-stone-900">
+                          <span className="mr-2 tabular-nums text-stone-400">{sub.number}</span>
+                          {sub.title}
+                        </h3>
+                        <div className="mt-3">
+                          <PolicyParagraphs items={sub.paragraphs} />
+                        </div>
+                        {sub.list && <PolicyList items={sub.list} />}
+                        {sub.after && <PolicyParagraphs items={sub.after} />}
+                      </div>
+                    ))}
+
+                    {section.contact && (
+                      <address className="mt-7 flex items-start gap-4 rounded-2xl border border-stone-900/[0.08] bg-[#fffdf9] p-5 not-italic shadow-[0_1px_2px_rgba(28,25,23,0.04)] sm:p-6">
+                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-saffron-500/10 text-saffron-600" aria-hidden="true">
+                          <Mail size={18} />
+                        </span>
+                        <div className="text-[16px] leading-relaxed">
+                          <div className="font-display font-semibold text-stone-900">JapAura</div>
+                          <div className="mt-0.5 text-stone-600">
+                            Privacy Contact:{' '}
+                            <a
+                              href="mailto:nevilg8690@gmail.com"
+                              className="font-medium text-stone-900 underline decoration-stone-900/25 underline-offset-4 transition-colors hover:decoration-saffron-500"
+                            >
+                              nevilg8690@gmail.com
+                            </a>
+                          </div>
+                        </div>
+                      </address>
+                    )}
+                  </section>
                 ))}
-
-                {section.contact && (
-                  <address className="mt-6 not-italic text-[16.5px] leading-relaxed text-neutral-700">
-                    <div className="font-medium text-neutral-900">JapAura</div>
-                    <div className="mt-1">
-                      Privacy Contact:{' '}
-                      <a
-                        href="mailto:nevilg8690@gmail.com"
-                        className="text-neutral-900 underline underline-offset-4 decoration-neutral-300 hover:decoration-neutral-600"
-                      >
-                        nevilg8690@gmail.com
-                      </a>
-                    </div>
-                  </address>
-                )}
-              </section>
-            ))}
+              </div>
+            </article>
           </div>
-        </article>
+        </div>
       </main>
 
-      <footer className="border-t border-neutral-200 px-5 py-8 text-center text-sm text-neutral-500">
-        <p>© 2026 JapAura. All rights reserved.</p>
-        <p className="mt-2">
-          <Link to="/" className="text-neutral-600 underline-offset-4 hover:text-neutral-900 hover:underline">
-            Back to Home
-          </Link>
-        </p>
-      </footer>
+      <SiteFooter base="/" animate={false} />
     </div>
   );
 }

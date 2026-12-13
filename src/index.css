@@ -45,6 +45,24 @@ section[id] { scroll-margin-top: 96px; }
     linear-gradient(180deg, #ffffff 0%, #fffcf9 45%, #fff6ef 100%);
 }
 
+/* Inner-page header: the hero's sunrise, kept low and soft — a warm horizon
+   under the title that fades into the page's cream. */
+.page-hero-bg {
+  background-color: #fbf7f2;
+  background-image:
+    radial-gradient(
+      65% 300px at 50% calc(100% + 60px),
+      rgba(239, 106, 31, 0.55) 0%,
+      rgba(242, 124, 52, 0.42) 18%,
+      rgba(246, 148, 79, 0.3) 34%,
+      rgba(249, 173, 114, 0.2) 50%,
+      rgba(253, 217, 189, 0.12) 68%,
+      rgba(251, 247, 242, 0) 88%
+    ),
+    radial-gradient(40% 340px at 92% -40px, rgba(249, 173, 114, 0.22), rgba(251, 247, 242, 0) 75%),
+    linear-gradient(180deg, #fffcf9 0%, #fbf7f2 100%);
+}
+
 /* Statement: continues the sun, then lets it set into warm near-black (eased, no seam). */
 .sunset-sky {
   background-color: #140d09;

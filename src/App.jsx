@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, Download, ArrowRight } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import Lenis from 'lenis';
 import Features from './components/Features.jsx';
 import Mantras from './components/Mantras.jsx';
@@ -7,6 +7,8 @@ import TryIt from './components/TryIt.jsx';
 import FAQ from './components/FAQ.jsx';
 import SiteFooter from './components/SiteFooter.jsx';
 import PlayStoreIcon from './components/PlayStoreIcon.jsx';
+import SiteHeader from './components/SiteHeader.jsx';
+import { downloadApp } from './lib/download.js';
 import 'lenis/dist/lenis.css';
 
 function supportsWebGL() {
@@ -19,8 +21,6 @@ function supportsWebGL() {
 }
 
 export default function App() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
 
   const journeyRef = useRef(null);
   const startSlotRef = useRef(null);
@@ -137,11 +137,6 @@ export default function App() {
     else window.scrollTo({ top: y, behavior: 'smooth' });
   };
 
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 24);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
 
 
@@ -159,92 +154,11 @@ export default function App() {
     { href: 'https://nevilgadhia.in', label: 'Contact', external: true },
   ];
 
-  const handleDownload = () => {
-    const link = document.createElement('a');
-    link.href = '/downloads/app-release.apk';
-    link.download = 'JapAura.apk';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  const handleDownload = downloadApp;
 
   return (
     <div className="min-h-screen overflow-x-clip bg-white font-sans text-stone-900 antialiased">
-      {/* Navigation — flat & transparent at the top, morphs into a floating frosted pill on scroll */}
-      <header
-        className={`intro-nav fixed inset-x-0 top-0 z-50 px-4 transition-[padding] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          scrolled ? 'pt-3' : 'pt-0'
-        }`}
-      >
-        <nav
-          className={`mx-auto flex items-center justify-between rounded-full border transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            scrolled
-              ? 'h-14 max-w-4xl border-white/70 bg-white/75 pl-4 pr-2 shadow-[0_10px_40px_-12px_rgba(124,45,18,0.25)] backdrop-blur-xl backdrop-saturate-150'
-              : 'h-20 max-w-6xl border-transparent bg-transparent px-2 shadow-none sm:px-6'
-          }`}
-        >
-          <a href="#top" className="flex items-center gap-2.5">
-            <img src="/logo.png" width={28} height={28} alt="" className="h-7 w-7" />
-            <span className="font-display text-[19px] font-semibold tracking-[-0.03em] text-stone-900">
-              JapAura
-            </span>
-          </a>
-
-          <div className="hidden items-center gap-8 md:flex">
-            {navLinks.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                {...(l.external && { target: '_blank', rel: 'noopener noreferrer' })}
-                className="text-[14px] font-medium text-stone-600 transition-colors hover:text-stone-900"
-              >
-                {l.label}
-              </a>
-            ))}
-          </div>
-
-          <div className="flex items-center gap-1">
-            <button
-              onClick={handleDownload}
-              className="btn-dark btn-sm hidden sm:inline-flex"
-            >
-              <Download size={16} strokeWidth={2} />
-              Download
-            </button>
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-stone-800 transition-colors hover:bg-stone-900/5 md:hidden"
-              aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-              aria-expanded={isMenuOpen}
-            >
-              {isMenuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </nav>
-
-        {isMenuOpen && (
-          <div className="mx-auto mt-2 max-w-5xl rounded-3xl border border-white/70 bg-white/80 p-2 shadow-[0_20px_50px_-20px_rgba(124,45,18,0.3)] backdrop-blur-xl backdrop-saturate-150 md:hidden">
-            {navLinks.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                {...(l.external && { target: '_blank', rel: 'noopener noreferrer' })}
-                onClick={() => setIsMenuOpen(false)}
-                className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-stone-700 hover:bg-stone-900/5"
-              >
-                {l.label}
-              </a>
-            ))}
-            <button
-              onClick={() => { handleDownload(); setIsMenuOpen(false); }}
-              className="btn-dark mt-1 w-full justify-center"
-            >
-              <Download size={16} />
-              Download for Android
-            </button>
-          </div>
-        )}
-      </header>
+      <SiteHeader links={navLinks} logoHref="#top" intro />
 
       <div ref={journeyRef} className="relative overflow-clip">
       {/* Hero */}

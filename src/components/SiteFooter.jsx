@@ -1,11 +1,15 @@
 import { Link } from 'react-router-dom';
 import PlayStoreIcon from './PlayStoreIcon.jsx';
+import { downloadApp } from '../lib/download.js';
 
 /*
   Closing chapter, in the spirit of the original site: a warm saffron
   invitation to download, then a quiet footer. The CTA is one contained
   card with the real app screen rising out of it; the footer is two
   calm rows on the page's own cream ground.
+
+  base    – prefix for the section links ("" on the landing page, "/" elsewhere)
+  animate – use the landing page's scroll reveal (off on inner pages)
 */
 
 const LINKS = [
@@ -15,8 +19,10 @@ const LINKS = [
   { href: '#faq', label: 'FAQ' },
 ];
 
-export default function SiteFooter({ onDownload }) {
+export default function SiteFooter({ onDownload = downloadApp, base = '', animate = true }) {
   const year = new Date().getFullYear();
+  // Reveal hooks only where the landing page's observer will pick them up
+  const rv = (cls = '') => (animate ? { 'data-reveal': true, className: `reveal ${cls}` } : { className: cls });
 
   return (
     <div className="bg-[#fbf7f2] px-4 sm:px-6">
@@ -37,16 +43,15 @@ export default function SiteFooter({ onDownload }) {
           <div className="text-center lg:py-20 lg:text-left">
             <h2
               id="download-title"
-              data-reveal
-              className="reveal font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] text-white sm:text-[52px] lg:text-[60px]"
+              {...rv('font-display text-[40px] font-semibold leading-[1.05] tracking-[-0.035em] text-white sm:text-[52px] lg:text-[60px]')}
             >
               Begin your Jap today.
             </h2>
-            <p data-reveal className="reveal mx-auto mt-5 max-w-md text-[17px] leading-[1.6] text-white/85 lg:mx-0">
+            <p {...rv('mx-auto mt-5 max-w-md text-[17px] leading-[1.6] text-white/85 lg:mx-0')}>
               Choose your mantra, tap to count, and let JapAura keep track of every mala.
             </p>
 
-            <div data-reveal className="reveal mt-9 flex justify-center lg:justify-start">
+            <div {...rv('mt-9 flex justify-center lg:justify-start')}>
               <button type="button" onClick={onDownload} className="btn-cream">
                 <PlayStoreIcon size={18} />
                 Download for Android
@@ -71,7 +76,7 @@ export default function SiteFooter({ onDownload }) {
       {/* ── Footer ───────────────────────────────────────────────── */}
       <footer className="mx-auto max-w-6xl pb-10 pt-16 sm:pt-20">
         <div className="flex flex-col items-center gap-8 md:flex-row md:justify-between">
-          <a href="#top" className="flex items-center gap-3" aria-label="JapAura, back to top">
+          <a href={base ? '/' : '#top'} className="flex items-center gap-3" aria-label={base ? 'JapAura home' : 'JapAura, back to top'}>
             <img src="/logo.png" alt="" width={40} height={40} className="h-10 w-10" />
             <span className="font-display text-[22px] font-semibold tracking-[-0.02em] text-stone-900">JapAura</span>
           </a>
@@ -80,7 +85,7 @@ export default function SiteFooter({ onDownload }) {
             <ul className="flex flex-wrap justify-center gap-x-8 gap-y-3 text-[15px] text-stone-500">
               {LINKS.map((l) => (
                 <li key={l.href}>
-                  <a href={l.href} className="transition-colors hover:text-stone-900">
+                  <a href={base + l.href} className="transition-colors hover:text-stone-900">
                     {l.label}
                   </a>
                 </li>
