@@ -1,41 +1,86 @@
-import { useRef, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { RotateCw, PartyPopper } from 'lucide-react';
 import { MANTRAS } from '../data/mantras.js';
 
 /*
-  Try it here — a working copy of the app's counter. Tap (or click, or press Space) on the
-  screen to count; at 108 a mala is completed and the count starts again. Phones that
-  support it get a short vibration on every tap and a longer one for each mala.
+  Try it here — a working copy of the app's Nam Jap screen (namjap_screen.dart).
+  The screen is laid out on the app's own 360dp grid and scaled with container-query
+  units, so every size, colour and animation matches the Flutter widget tree.
 */
 
 const MALA = 108;
-const R = 132; // ring radius in the 400×600 screen's units
 const APP_FONT = { fontFamily: 'Roboto, "Segoe UI", system-ui, sans-serif' };
+const u = (n) => `${(n / 3.6).toFixed(3)}cqw`; // 1 Flutter dp on a 360dp-wide screen
 
-function buzz(pattern) {
-  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(pattern);
+function buzz(ms) {
+  if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') navigator.vibrate(ms);
+}
+
+function GradientButton({ m, children, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex w-full items-center justify-center font-semibold text-white transition-opacity hover:opacity-90"
+      style={{
+        height: u(48),
+        borderRadius: u(12),
+        fontSize: u(16),
+        background: `linear-gradient(90deg, ${m.grad[0]}, ${m.grad[1]})`,
+      }}
+    >
+      {children}
+    </button>
+  );
+}
+
+function Dialog({ onClose, children, label }) {
+  return (
+    <div className="absolute inset-0 z-30 flex items-center justify-center bg-black/50" style={{ padding: u(24) }} onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={label}
+        className="dialog-in w-full bg-white"
+        style={{ borderRadius: u(20), padding: u(24) }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {children}
+      </div>
+    </div>
+  );
 }
 
 export default function TryIt() {
   const [mantraIdx, setMantraIdx] = useState(0);
   const [count, setCount] = useState(0);
-  const [malas, setMalas] = useState(0);
+  const [mala, setMala] = useState(0);
+  const [taps, setTaps] = useState(0); // drives the title pulse
+  const [modal, setModal] = useState(null); // 'mala' | 'reset' | null
   const [ripples, setRipples] = useState([]);
-  const [glow, setGlow] = useState(0);
   const screenRef = useRef(null);
   const nextId = useRef(0);
 
   const m = MANTRAS[mantraIdx];
+  const long = m.name.length > 20;
 
-  const tap = (x, y) => {
+  useEffect(() => {
+    if (!modal) return;
+    const onKey = (e) => e.key === 'Escape' && setModal(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [modal]);
+
+  const increment = (x, y) => {
+    setTaps((t) => t + 1);
     if (count + 1 >= MALA) {
       setCount(0);
-      setMalas((n) => n + 1);
-      setGlow((g) => g + 1);
-      buzz([40, 60, 40]);
+      setMala((n) => n + 1);
+      buzz(500);
+      setModal('mala');
     } else {
       setCount(count + 1);
-      buzz(12);
+      buzz(50);
     }
     const id = nextId.current++;
     setRipples((r) => [...r.slice(-4), { id, x, y }]);
@@ -45,29 +90,32 @@ export default function TryIt() {
   const onPointerDown = (e) => {
     if (e.button !== undefined && e.button !== 0) return;
     const rect = screenRef.current.getBoundingClientRect();
-    tap(((e.clientX - rect.left) / rect.width) * 100, ((e.clientY - rect.top) / rect.height) * 100);
+    increment(((e.clientX - rect.left) / rect.width) * 100, ((e.clientY - rect.top) / rect.height) * 100);
   };
 
   const onKeyDown = (e) => {
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
-      tap(50, 42);
+      increment(50, 45);
     }
   };
 
-  const reset = () => {
+  const resetAll = () => {
     setCount(0);
-    setMalas(0);
+    setMala(0);
   };
 
   const pickMantra = (i) => {
     setMantraIdx(i);
-    reset();
+    resetAll();
+    setModal(null);
   };
+
+  const R = 116; // CircularProgressPainter: (240 - stroke 8) / 2
 
   return (
     <section id="try" aria-labelledby="try-title" className="bg-[#fbf7f2] px-6 pb-28 sm:pb-36">
-      <div className="mx-auto grid max-w-5xl items-center gap-14 lg:grid-cols-[1fr_380px] lg:gap-20">
+      <div className="mx-auto grid max-w-5xl items-center gap-14 lg:grid-cols-[1fr_340px] lg:gap-20">
         <div>
           <h2
             id="try-title"
@@ -108,13 +156,14 @@ export default function TryIt() {
           </div>
         </div>
 
-        {/* The counter screen */}
-        <div data-reveal className="reveal mx-auto w-full max-w-[380px]">
+        {/* The Nam Jap screen */}
+        <div data-reveal className="reveal mx-auto w-full max-w-[340px]">
           <div
             ref={screenRef}
-            className="relative aspect-[2/3] w-full select-none overflow-hidden rounded-[32px] shadow-[0_2px_4px_rgba(60,30,10,0.06),0_50px_90px_-40px_rgba(90,40,10,0.6)] ring-1 ring-black/5"
-            style={{ backgroundColor: m.tone, ...APP_FONT }}
+            className="relative aspect-[360/600] w-full select-none overflow-hidden rounded-[34px] shadow-[0_2px_4px_rgba(60,30,10,0.06),0_50px_90px_-40px_rgba(90,40,10,0.6)] ring-1 ring-black/5"
+            style={{ containerType: 'inline-size', backgroundColor: m.tone, ...APP_FONT }}
           >
+            {/* _buildBackground + _buildOverlay */}
             <img
               key={m.img}
               src={m.img}
@@ -127,82 +176,118 @@ export default function TryIt() {
             />
             <div
               className="pointer-events-none absolute inset-0"
-              style={{
-                background: `linear-gradient(to bottom, rgba(0,0,0,0.38) 0%, rgba(0,0,0,0) 26%, rgba(0,0,0,0) 58%, ${m.tone}e6 100%)`,
-              }}
+              style={{ background: 'linear-gradient(to bottom, rgba(0,0,0,0.2), rgba(0,0,0,0.4), rgba(0,0,0,0.6))' }}
             />
 
-            {/* Mantra name */}
-            <p className={`pointer-events-none absolute inset-x-4 top-[7%] text-center font-bold leading-tight text-white [text-shadow:0_2px_12px_rgba(0,0,0,0.35)] ${
-                m.name.length > 18 ? 'text-[19px] sm:text-[21px]' : 'text-[28px] sm:text-[30px]'
-              }`}>
-              {m.name}
-            </p>
+            {/* _buildMainContent */}
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-white" style={{ paddingBottom: u(40) }}>
+              <p
+                key={`t${taps}`}
+                className="title-pulse text-center font-semibold leading-tight"
+                style={{
+                  fontSize: u(long ? 28 : 36),
+                  letterSpacing: u(1.5),
+                  padding: `0 ${u(20)}`,
+                  textShadow: `0 ${u(3)} ${u(8)} rgba(0,0,0,0.2)`,
+                }}
+              >
+                {m.name}
+              </p>
+              <div style={{ height: u(long ? 44 : 60) }} />
 
-            {/* Ring */}
-            <svg viewBox="0 0 400 600" className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
-              <circle cx="200" cy="262" r={R} fill="rgba(0,0,0,0.22)" />
-              <circle cx="200" cy="262" r={R} fill="none" stroke="rgba(255,255,255,0.28)" strokeWidth="3" />
-              <circle
-                cx="200"
-                cy="262"
-                r={R}
-                fill="none"
-                stroke="#fdb64c"
-                strokeWidth="8"
-                strokeLinecap="round"
-                pathLength={MALA}
-                strokeDasharray={MALA}
-                strokeDashoffset={MALA - count}
-                transform="rotate(-90 200 262)"
-                className="transition-[stroke-dashoffset] duration-300 ease-out"
-                style={{ opacity: count === 0 ? 0 : 1 }}
-              />
-              {glow > 0 && (
-                <circle key={glow} cx="200" cy="262" r={R} fill="none" stroke="#fdb64c" strokeWidth="8" className="mala-flash" />
-              )}
-            </svg>
+              {/* _buildProgressCircle */}
+              <div className="relative" style={{ width: u(240), height: u(240) }}>
+                {/* BoxShadow(secondary 0.3, blur 20, spread 5): Flutter paints it under the circle too */}
+                <div
+                  className="absolute rounded-full"
+                  style={{ inset: `-${u(5)}`, backgroundColor: `${m.accent}4d`, filter: `blur(${u(10)})` }}
+                />
+                <div className="absolute inset-0 rounded-full bg-black/30" style={{ border: `${u(2)} solid rgba(255,255,255,0.3)` }} />
+                <svg viewBox="0 0 240 240" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                  <circle cx="120" cy="120" r={R} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="8" />
+                  <defs>
+                    <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stopColor={m.accent} stopOpacity="0.8" />
+                      <stop offset="50%" stopColor={m.accent} stopOpacity="1" />
+                      <stop offset="100%" stopColor={m.accent} stopOpacity="0.9" />
+                    </linearGradient>
+                  </defs>
+                  <circle
+                    cx="120"
+                    cy="120"
+                    r={R}
+                    fill="none"
+                    stroke="url(#arcGrad)"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    pathLength={MALA}
+                    strokeDasharray={MALA}
+                    strokeDashoffset={MALA - count}
+                    transform="rotate(-90 120 120)"
+                    className="transition-[stroke-dashoffset] duration-300 ease-out"
+                    style={{ opacity: count === 0 ? 0 : 1 }}
+                  />
+                  {count > 0 && (
+                    <circle
+                      cx={120 + R * Math.cos((count / MALA) * Math.PI * 2 - Math.PI / 2)}
+                      cy={120 + R * Math.sin((count / MALA) * Math.PI * 2 - Math.PI / 2)}
+                      r="4"
+                      fill="#fff"
+                    />
+                  )}
+                </svg>
+                <div className="absolute inset-0 flex flex-col items-center justify-center">
+                  <span className="font-bold leading-none tabular-nums" style={{ fontSize: u(58), textShadow: `0 ${u(2)} ${u(10)} rgba(0,0,0,0.5)` }}>
+                    {count}
+                  </span>
+                  <span className="text-white/80" style={{ fontSize: u(18), letterSpacing: u(0.5), marginTop: u(6) }}>
+                    / {MALA}
+                  </span>
+                </div>
+              </div>
 
-            {/* Count */}
-            <div className="pointer-events-none absolute inset-x-0 top-[43.7%] flex -translate-y-1/2 flex-col items-center">
-              <span key={count} className="count-pop text-[64px] font-bold leading-none text-white tabular-nums">
-                {count}
+
+              <div style={{ height: u(44) }} />
+
+              {/* _buildTapInstruction */}
+              <span
+                className="whitespace-nowrap border border-white/20 bg-white/10"
+                style={{ padding: `${u(12)} ${u(24)}`, borderRadius: u(25), fontSize: u(16), letterSpacing: u(0.5) }}
+              >
+                Tap anywhere to count
               </span>
-              <span className="mt-2 text-[16px] text-white/80">/ {MALA}</span>
             </div>
 
-            {/* Mala completed */}
-            <div className="pointer-events-none absolute inset-x-0 top-[70%] flex flex-col items-center">
-              <span className="text-[14px] tracking-[0.02em] text-white/85">Mala Completed</span>
-              <span key={malas} className="count-pop mt-1 text-[30px] font-bold leading-none text-[#fdb64c] tabular-nums">
-                {malas}
-              </span>
-            </div>
-
-            {/* Hint pill */}
-            <span className="pointer-events-none absolute bottom-[5.5%] left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/25 bg-white/15 px-5 py-2.5 text-[14px] text-white backdrop-blur-sm">
-              Tap anywhere to count
-            </span>
-
-            {/* The whole screen is the tap target, like in the app */}
+            {/* GestureDetector(onTap: _increment) — the whole screen */}
             <div
               role="button"
               tabIndex={0}
-              aria-label={`Count one Jap. ${count} of ${MALA}, ${malas} ${malas === 1 ? 'mala' : 'malas'} completed.`}
+              aria-label={`Count one Jap. ${count} of ${MALA}, ${mala} ${mala === 1 ? 'mala' : 'malas'} completed.`}
               onPointerDown={onPointerDown}
               onKeyDown={onKeyDown}
-              className="absolute inset-0 z-10 cursor-pointer rounded-[32px] [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-saffron-400/70"
+              className="absolute inset-0 z-10 cursor-pointer rounded-[34px] [-webkit-tap-highlight-color:transparent] [touch-action:manipulation] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-white/50"
             />
 
-            {/* Reset */}
-            <button
-              type="button"
-              aria-label="Reset count"
-              onClick={reset}
-              className="absolute z-20 bottom-[4.5%] right-[5%] flex h-11 w-11 items-center justify-center rounded-[14px] bg-[#fdb64c] text-[#3b2405] shadow-[0_8px_20px_-8px_rgba(0,0,0,0.5)] transition-transform active:scale-95"
-            >
-              <RotateCcw className="h-[18px] w-[18px]" strokeWidth={2.4} />
-            </button>
+            {/* floatingActionButton — only once there is progress to reset */}
+            {(mala > 0 || count > 0) && (
+              <button
+                type="button"
+                aria-label="Reset progress"
+                onClick={() => setModal('reset')}
+                className="fab-in absolute z-20 flex items-center justify-center text-white"
+                style={{
+                  right: u(16),
+                  bottom: u(16),
+                  width: u(56),
+                  height: u(56),
+                  borderRadius: u(16),
+                  backgroundColor: m.accent,
+                  boxShadow: `0 ${u(4)} ${u(12)} rgba(0,0,0,0.35)`,
+                }}
+              >
+                <RotateCw style={{ width: u(20), height: u(20) }} strokeWidth={2.6} />
+              </button>
+            )}
 
             {/* Tap ripples */}
             {ripples.map((p) => (
@@ -212,6 +297,69 @@ export default function TryIt() {
                 style={{ left: `${p.x}%`, top: `${p.y}%` }}
               />
             ))}
+
+            {/* _showMalaCompleteDialog */}
+            {modal === 'mala' && (
+              <Dialog onClose={() => setModal(null)} label="Mala complete">
+                <div className="flex flex-col items-center text-center" style={{ paddingTop: u(4) }}>
+                  <span className="flex items-center justify-center rounded-full" style={{ padding: u(12), backgroundColor: m.soft }}>
+                    <PartyPopper style={{ width: u(32), height: u(32), color: m.deep }} />
+                  </span>
+                  <p className="font-bold" style={{ marginTop: u(12), fontSize: u(22), color: m.deep }}>
+                    Mala Complete!
+                  </p>
+                  <p className="text-stone-900" style={{ marginTop: u(16), fontSize: u(18) }}>
+                    Congratulations!
+                  </p>
+                  <p className="text-stone-500" style={{ marginTop: u(8), fontSize: u(16), lineHeight: 1.4 }}>
+                    You have completed {mala} mala(s) of {m.name} today!
+                  </p>
+                  <div className="w-full" style={{ marginTop: u(24) }}>
+                    <GradientButton m={m} onClick={() => setModal(null)}>
+                      Continue
+                    </GradientButton>
+                  </div>
+                </div>
+              </Dialog>
+            )}
+
+            {/* _reset */}
+            {modal === 'reset' && (
+              <Dialog onClose={() => setModal(null)} label="Reset progress">
+                <div className="flex items-center" style={{ gap: u(12) }}>
+                  <span className="flex items-center justify-center" style={{ padding: u(8), borderRadius: u(12), backgroundColor: `${m.soft}80` }}>
+                    <RotateCw style={{ width: u(22), height: u(22), color: m.deep }} />
+                  </span>
+                  <span className="font-bold" style={{ fontSize: u(20), color: m.deep }}>
+                    Reset Progress?
+                  </span>
+                </div>
+                <p className="text-stone-500" style={{ marginTop: u(16), fontSize: u(16), lineHeight: 1.4 }}>
+                  This will reset today&apos;s count and mala progress for {m.name}. Are you sure?
+                </p>
+                <div className="flex" style={{ marginTop: u(24), gap: u(12) }}>
+                  <button
+                    type="button"
+                    onClick={() => setModal(null)}
+                    className="flex-1 font-semibold transition-colors hover:bg-black/[0.03]"
+                    style={{ height: u(48), borderRadius: u(12), fontSize: u(16), color: m.deep, border: `1px solid ${m.soft}` }}
+                  >
+                    Cancel
+                  </button>
+                  <div className="flex-1">
+                    <GradientButton
+                      m={m}
+                      onClick={() => {
+                        resetAll();
+                        setModal(null);
+                      }}
+                    >
+                      Reset
+                    </GradientButton>
+                  </div>
+                </div>
+              </Dialog>
+            )}
           </div>
         </div>
       </div>

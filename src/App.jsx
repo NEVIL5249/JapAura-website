@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Link } from 'react-router-dom';
-import { Menu, X, ChevronRight, Download, ArrowRight } from 'lucide-react';
+import { Menu, X, Download, ArrowRight } from 'lucide-react';
 import Lenis from 'lenis';
 import Features from './components/Features.jsx';
 import Mantras from './components/Mantras.jsx';
 import TryIt from './components/TryIt.jsx';
+import FAQ from './components/FAQ.jsx';
+import SiteFooter from './components/SiteFooter.jsx';
+import PlayStoreIcon from './components/PlayStoreIcon.jsx';
 import 'lenis/dist/lenis.css';
 
 function supportsWebGL() {
@@ -16,21 +18,9 @@ function supportsWebGL() {
   }
 }
 
-function PlayStoreIcon({ size = 18 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <path fill="#4FC3F7" d="M3.61 1.81 13.79 12 3.61 22.19c-.31-.33-.49-.83-.49-1.47V3.28c0-.64.18-1.14.49-1.47Z" />
-      <path fill="#34A853" d="M3.61 1.81c.39-.41 1.04-.45 1.76-.04l11.74 6.69L13.79 12 3.61 1.81Z" />
-      <path fill="#EA4335" d="M13.79 12l3.32 3.54-11.74 6.69c-.72.41-1.37.37-1.76-.04L13.79 12Z" />
-      <path fill="#FBBC04" d="m17.11 8.46 3.89 2.21c1.1.63 1.1 2.03 0 2.66l-3.89 2.21L13.79 12l3.32-3.54Z" />
-    </svg>
-  );
-}
-
 export default function App() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [activeScreenshot, setActiveScreenshot] = useState(0);
 
   const journeyRef = useRef(null);
   const startSlotRef = useRef(null);
@@ -45,11 +35,6 @@ export default function App() {
 
   // Real 3D phones (three.js) when WebGL is available; the plain images are the fallback
   const [use3D, setUse3D] = useState(() => typeof window !== 'undefined' && supportsWebGL());
-
-  const touchStartX = useRef(0);
-  const touchEndX = useRef(0);
-
-  const screenshots = ['/p1.png', '/p2.png'];
 
   useEffect(() => {
     const els = document.querySelectorAll('[data-reveal]');
@@ -158,12 +143,6 @@ export default function App() {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setActiveScreenshot(prev => (prev + 1) % screenshots.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, [screenshots.length]);
 
 
   const steps = [
@@ -175,7 +154,8 @@ export default function App() {
   const navLinks = [
     { href: '#features', label: 'Features' },
     { href: '#mantras', label: 'Mantras' },
-    { href: '#experience', label: 'Experience' },
+    { href: '#try', label: 'Try it' },
+    { href: '#faq', label: 'FAQ' },
     { href: 'https://nevilgadhia.in', label: 'Contact', external: true },
   ];
 
@@ -283,7 +263,7 @@ export default function App() {
                   </React.Fragment>
                 ))}
                 <br />
-                <span className="intro-word text-saffron-700" style={{ '--d': '420ms' }}>Peacefully.</span>
+                <span className="intro-word text-[#ff6e1b]" style={{ '--d': '420ms' }}>Peacefully.</span>
               </span>
             </h1>
 
@@ -497,152 +477,11 @@ export default function App() {
       {/* Try it here — a working counter */}
       <TryIt />
 
-      {/* App Experience Carousel */}
-      <section id="experience" className="py-20 px-6 bg-gradient-to-b from-gray-50 to-white">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12">
-            <div className="inline-block mb-4">
-              <span className="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold">
-                APP PREVIEW
-              </span>
-            </div>
-            <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-4">Experience JapAura</h2>
-            <p className="text-xl text-gray-600">See the beautiful interface in action</p>
-          </div>
-          <div
-            className="relative overflow-hidden rounded-3xl shadow-2xl bg-gray-900"
-            onTouchStart={(e) => (touchStartX.current = e.touches[0].clientX)}
-            onTouchMove={(e) => (touchEndX.current = e.touches[0].clientX)}
-            onTouchEnd={() => {
-              if (touchStartX.current - touchEndX.current > 50) {
-                setActiveScreenshot((prev) => (prev + 1) % screenshots.length);
-              }
-              if (touchStartX.current - touchEndX.current < -50) {
-                setActiveScreenshot((prev) => (prev - 1 + screenshots.length) % screenshots.length);
-              }
-            }}
-          >
-            <div
-              className="flex transition-transform duration-700 ease-in-out"
-              style={{ transform: `translateX(-${activeScreenshot * 100}%)` }}
-            >
-              {screenshots.map((src, idx) => (
-                <img key={idx} src={src} alt={`JapAura App Screenshot ${idx + 1}`} className="w-full h-[500px] object-cover flex-shrink-0" />
-              ))}
-            </div>
-            <div className="absolute bottom-5 left-1/2 transform -translate-x-1/2 flex space-x-3">
-              {screenshots.map((_, idx) => (
-                <button
-                  key={idx}
-                  onClick={() => setActiveScreenshot(idx)}
-                  className={`w-3 h-3 rounded-full transition-all ${idx === activeScreenshot ? "bg-orange-600 w-8" : "bg-white/50 hover:bg-white/75"}`}
-                  aria-label={`View screenshot ${idx + 1}`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
+      {/* FAQ */}
+      <FAQ />
 
-      {/* Tech Stack */}
-      <section className="py-24 px-6 bg-gradient-to-b from-gray-50 to-white">
-        <div className="max-w-5xl mx-auto text-center">
-          <div className="inline-block mb-4">
-            <span className="bg-orange-100 text-orange-700 px-4 py-2 rounded-full text-sm font-semibold">
-              TECHNOLOGY
-            </span>
-          </div>
-          <h2 className="text-4xl sm:text-5xl font-bold text-gray-900 mb-6">
-            Built with Modern Tech
-          </h2>
-          <p className="text-xl text-gray-600 mb-12 max-w-2xl mx-auto">
-            Powered by cutting-edge technologies for a smooth, reliable experience
-          </p>
-          <div className="flex flex-wrap justify-center gap-6">
-            {["Flutter", "Shared Preferences", "Modern UI/UX", "Cross-Platform", "Offline Support"].map((tech, idx) => (
-              <div key={idx} className="bg-white px-8 py-4 rounded-2xl shadow-md border border-gray-100 font-semibold text-gray-700 hover:border-orange-500 hover:text-orange-600 hover:scale-105 transition-all">
-                {tech}
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Section */}
-      <section id="download" className="py-24 px-6 bg-gradient-to-br from-orange-600 to-orange-500 relative overflow-hidden">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0" style={{ backgroundImage: "url('data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')" }} />
-        </div>
-        <div className="max-w-4xl mx-auto text-center text-white relative z-10">
-          <h2 className="text-4xl sm:text-5xl font-bold mb-6">
-            Start Your Spiritual Journey Today
-          </h2>
-          <p className="text-xl mb-8 opacity-95">
-            Join thousands practicing mindful mantra chanting daily with JapAura
-          </p>
-          <button onClick={handleDownload} className="group inline-flex items-center justify-center bg-white text-orange-600 px-10 py-5 rounded-full font-bold text-lg shadow-2xl hover:shadow-3xl hover:scale-105 transition-all">
-            <Download className="mr-3" size={24} />
-            Download JapAura Now
-            <ChevronRight className="ml-2 group-hover:translate-x-1 transition-transform" size={24} />
-          </button>
-          <p className="mt-6 text-sm opacity-90">
-            Free Forever • No Ads • No Sign-up Required
-          </p>
-        </div>
-      </section>
-
-      {/* Footer */}
-      {/* <footer className="bg-gray-900 text-white py-12 px-6">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
-            <div className="flex items-center space-x-3">
-              <img src='./logo.png' width={32} height={32} alt="JapAura" />
-              <span className="text-2xl font-bold">JapAura</span>
-            </div>
-            <div className="flex flex-wrap justify-center gap-8">
-              <a href="/privacy-policy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
-              <a href="#features" className="text-gray-400 hover:text-white transition-colors">Features</a>
-              <a href="#mantras" className="text-gray-400 hover:text-white transition-colors">Mantras</a>
-              <a href="#download" className="text-gray-400 hover:text-white transition-colors">Download</a>
-            </div>
-          </div>
-          <div className="mt-8 pt-8 border-t border-gray-800 text-center text-gray-400">
-            <p>&copy; 2025 JapAura. All rights reserved. Made with devotion 🙏 for spiritual seekers.</p>
-          </div>
-        </div>
-      </footer> */}
-
-      <footer className="bg-gray-900 text-white py-12 px-6">
-  <div className="max-w-7xl mx-auto">
-    <div className="flex flex-col md:flex-row justify-between items-center space-y-6 md:space-y-0">
-      <div className="flex items-center space-x-3">
-        <img src='./logo.png' width={32} height={32} alt="JapAura" />
-        <span className="text-2xl font-bold">JapAura</span>
-      </div>
-      <div className="flex flex-wrap justify-center gap-8">
-        <Link to="/privacy-policy" className="text-gray-400 hover:text-white transition-colors">Privacy Policy</Link>
-        <a href="#features" className="text-gray-400 hover:text-white transition-colors">Features</a>
-        <a href="#mantras" className="text-gray-400 hover:text-white transition-colors">Mantras</a>
-        <a href="#download" className="text-gray-400 hover:text-white transition-colors">Download</a>
-      </div>
-    </div>
-    <div className="mt-8 pt-8 border-t border-gray-800 text-center text-gray-400">
-      {/* --- MODIFIED LINE BELOW --- */}
-      <p>
-        &copy; 2025 JapAura. All rights reserved. Made with devotion 🙏 by{' '}
-        <a
-          href="https://nevilgadhia.in" // <-- Put your website link here
-          target="_blank"
-          rel="noopener noreferrer"
-          className="underline text-gray-300 hover:text-white transition-colors"
-        >
-          NEVIL{/* <-- Put your name or company name here */}
-        </a>
-        .
-      </p>
-    </div>
-  </div>
-</footer>
+      {/* Final download + footer */}
+      <SiteFooter onDownload={handleDownload} />
     </div>
   );
 }
