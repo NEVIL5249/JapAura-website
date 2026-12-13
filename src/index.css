@@ -156,6 +156,11 @@ section[id] { scroll-margin-top: 96px; }
   .intro-fade { animation-name: intro-fade; animation-duration: 1.2s; animation-timing-function: ease-out; }
   .intro-glow { animation-name: intro-glow; animation-duration: 2.4s; }
   .intro-nav { animation-name: intro-nav; animation-duration: 0.9s; }
+
+  /* Hold the hero intro (in its start state) until the loader lifts */
+  html.is-loading :is(.intro, .intro-word, .intro-phone, .intro-glow, .intro-fade, .intro-nav) {
+    animation-play-state: paused;
+  }
 }
 /* Scroll reveal */
 .reveal {

@@ -399,7 +399,9 @@ export function createPhoneScene({ canvas, els, reducedMotion, onReady }) {
 
   let phones = null;
   let howPhone = null;
-  let introStart = 0;
+  // The intro waits for start() (called when the loader lifts); until then the phones stay hidden
+  let introStart = Infinity;
+  let startRequested = false;
   let disposed = false;
   const desktop = window.matchMedia('(min-width: 1280px)');
 
@@ -424,7 +426,17 @@ export function createPhoneScene({ canvas, els, reducedMotion, onReady }) {
       { ...counter, el: () => els.start, baseRotZ: 3, phase: 1.7, introDelay: 140, introYaw: 0.4 },
     ];
     howPhone = { ...how, fx: { select: 0, tap: 0, done: 0 } };
-    introStart = performance.now() + 120;
+
+    // Compile every shader variant now, while the loader is up, so the intro never stutters
+    [mantras, counter, how].forEach((p, i) => {
+      p.setOpacity(1);
+      renderer.compile(scenes[i], camera);
+      p.setOpacity(0.5);
+      renderer.compile(scenes[i], camera);
+      p.setOpacity(0);
+    });
+
+    if (startRequested) introStart = performance.now() + 120;
     onReady?.();
   });
 
@@ -617,5 +629,11 @@ export function createPhoneScene({ canvas, els, reducedMotion, onReady }) {
     renderer.dispose();
   }
 
-  return { tick, dispose, ready };
+  // Begin the phones' intro (rise, turn and fade in)
+  function start() {
+    startRequested = true;
+    if (phones && introStart === Infinity) introStart = performance.now() + 120;
+  }
+
+  return { tick, dispose, ready, start };
 }

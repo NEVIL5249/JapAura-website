@@ -20,6 +20,18 @@ function supportsWebGL() {
   }
 }
 
+// The loader (in index.html) lifts once its logo reveal has played and the 3D phones are ready
+const REVEAL_EVENT = 'japaura:reveal';
+const LOADER_MAX_WAIT = 9000;
+const getBoot = () => (typeof window !== 'undefined' ? window.__boot : undefined);
+const isRevealed = () => !getBoot() || getBoot().isRevealed();
+
+function deferred() {
+  let resolve;
+  const promise = new Promise((r) => { resolve = r; });
+  return { promise, resolve };
+}
+
 export default function App() {
 
   const journeyRef = useRef(null);
@@ -35,6 +47,21 @@ export default function App() {
 
   // Real 3D phones (three.js) when WebGL is available; the plain images are the fallback
   const [use3D, setUse3D] = useState(() => typeof window !== 'undefined' && supportsWebGL());
+  // Resolves when the 3D phones are ready (or when they can't be shown and the images take over)
+  const [phonesReady] = useState(deferred);
+
+  // Loader: wait for its reveal, the 3D phones and the fonts, then lift it
+  useEffect(() => {
+    const boot = getBoot();
+    if (!boot || boot.isRevealed()) return;
+    let cancelled = false;
+    const all = Promise.all([boot.shown, phonesReady.promise, document.fonts?.ready]);
+    const timeout = new Promise((r) => setTimeout(r, LOADER_MAX_WAIT));
+    Promise.race([all, timeout]).then(() => {
+      if (!cancelled) boot.exit();
+    });
+    return () => { cancelled = true; };
+  }, [phonesReady]);
 
   useEffect(() => {
     const els = document.querySelectorAll('[data-reveal]');
@@ -64,10 +91,24 @@ export default function App() {
       ? null
       : new Lenis({ lerp: 0.085, wheelMultiplier: 0.9, anchors: true });
     lenisRef.current = lenis;
+    // No scrolling while the loader is up
+    if (lenis && !isRevealed()) lenis.stop();
 
     let scene = null;
     let cancelled = false;
-    if (use3D && canvasRef.current) {
+    const onReveal = () => {
+      lenis?.start();
+      scene?.start();
+    };
+    window.addEventListener(REVEAL_EVENT, onReveal);
+
+    const fallBackToImages = () => {
+      phonesReady.resolve();
+      setUse3D(false);
+    };
+
+    if (!use3D || !canvasRef.current) phonesReady.resolve();
+    else {
       // Loaded lazily so three.js never delays the hero text
       import('./three/PhoneScene.js')
         .then(({ createPhoneScene }) => {
@@ -84,9 +125,16 @@ export default function App() {
               get howSection() { return howRef.current; },
             },
           });
-          scene.ready.catch(() => setUse3D(false));
+          scene.ready.then(
+            () => {
+              phonesReady.resolve();
+              // Loader already gone (e.g. it timed out): start the phones' intro right away
+              if (isRevealed()) scene.start();
+            },
+            fallBackToImages
+          );
         })
-        .catch(() => setUse3D(false));
+        .catch(fallBackToImages);
     }
 
     let id;
@@ -99,12 +147,13 @@ export default function App() {
 
     return () => {
       cancelled = true;
+      window.removeEventListener(REVEAL_EVENT, onReveal);
       cancelAnimationFrame(id);
       scene?.dispose();
       lenis?.destroy();
       lenisRef.current = null;
     };
-  }, [use3D]);
+  }, [use3D, phonesReady]);
 
   // "How it works": scroll progress through the pinned section → active step + progress line
   useEffect(() => {
