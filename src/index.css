@@ -95,6 +95,40 @@ section[id] { scroll-margin-top: 96px; }
     linear-gradient(180deg, #fff6ef 0px, #fff6ef 100%);
 }
 
+/* Phones & tablets: the sun sets over a shorter distance, so the statement
+   follows the hero without a long empty stretch. Same sun, same colours. */
+@media (max-width: 1023px) {
+  .sunset-sky {
+    background-image:
+      linear-gradient(
+        180deg,
+        rgba(160, 60, 16, 0) 0px,
+        rgba(160, 60, 16, 0) 30px,
+        rgba(150, 55, 15, 0.12) 60px,
+        rgba(122, 42, 12, 0.3) 90px,
+        rgba(92, 32, 11, 0.5) 118px,
+        rgba(62, 23, 10, 0.68) 145px,
+        rgba(40, 17, 9, 0.83) 170px,
+        rgba(27, 14, 9, 0.93) 195px,
+        rgba(21, 13, 9, 0.98) 220px,
+        #140d09 245px
+      ),
+      radial-gradient(
+        90% 560px at 50% 100px,
+        #ef6a1f 0%,
+        #f27c34 12%,
+        #f6944f 24%,
+        #f9ad72 36%,
+        #fbc59a 48%,
+        #fdd9bd 60%,
+        #feeadb 72%,
+        rgba(255, 244, 236, 0.6) 84%,
+        rgba(255, 252, 249, 0) 100%
+      ),
+      linear-gradient(180deg, #fff6ef 0px, #fff6ef 100%);
+  }
+}
+
 /* Fine grain to prevent gradient banding */
 .grain {
   opacity: 0.18;

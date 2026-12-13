@@ -157,15 +157,15 @@ export default function App() {
   const handleDownload = downloadApp;
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-white font-sans text-stone-900 antialiased">
+    <div className="min-h-screen overflow-x-clip bg-[#fbf7f2] font-sans text-stone-900 antialiased">
       <SiteHeader links={navLinks} logoHref="#top" intro />
 
       <div ref={journeyRef} className="relative overflow-clip">
       {/* Hero */}
       <section id="top" className="hero-bg relative overflow-hidden">
-        <div className="grain pointer-events-none absolute inset-0" aria-hidden="true" />
+        <div className="grain pointer-events-none absolute inset-0 [mask-image:linear-gradient(180deg,#000_70%,transparent)]" aria-hidden="true" />
 
-        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-20 pt-32 sm:pb-28 lg:pb-16 lg:min-h-[min(100svh,880px)] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-24">
+        <div className="relative z-10 mx-auto grid max-w-6xl items-center gap-12 px-6 pb-6 pt-32 sm:pb-12 lg:pb-16 lg:min-h-[min(100svh,880px)] lg:grid-cols-[1.1fr_1fr] lg:gap-6 lg:pt-24">
           {/* Copy */}
           <div className="text-center lg:pb-8 lg:text-left">
             <h1 className="font-display text-[46px] font-semibold leading-[1.02] tracking-[-0.04em] text-stone-900 sm:text-[64px] lg:text-[76px]">
@@ -199,7 +199,7 @@ export default function App() {
           </div>
 
           {/* Phones */}
-          <div className="relative h-[400px] sm:h-[520px] lg:h-auto lg:pb-10">
+          <div className="relative h-[350px] sm:h-[500px] lg:h-auto lg:pb-10">
             <div className="intro-glow absolute left-1/2 top-1/2 h-[70%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-full bg-saffron-400/40 blur-[110px]" style={{ '--d': '300ms' }} aria-hidden="true" />
             <div className="relative flex items-start justify-center">
               <div ref={mantrasSlotRef} className="intro-phone relative mt-12 aspect-[720/1481] w-[44%] max-w-[250px] translate-x-[14%]" style={{ '--d': '400ms' }}>
@@ -227,8 +227,8 @@ export default function App() {
       </section>
 
       {/* Statement — calm pause after the hero */}
-      <section className="sunset-sky relative">
-        <div className="grain pointer-events-none absolute inset-0 opacity-[0.12]" aria-hidden="true" />
+      <section className="sunset-sky relative -mt-px">
+        <div className="grain pointer-events-none absolute inset-0 opacity-[0.12] [mask-image:linear-gradient(180deg,transparent,#000_30%,#000_60%,transparent)]" aria-hidden="true" />
 
         {/* Landing slot for the travelling phone: bottom-left, bleeding off the section edge */}
         <div
@@ -237,12 +237,12 @@ export default function App() {
           aria-hidden="true"
         />
 
-        <div className="relative z-40 mx-auto max-w-4xl px-6 pb-32 pt-[300px] text-center sm:pb-40 sm:pt-[330px] lg:pb-[150px] lg:pt-[220px]">
+        <div className="relative z-40 mx-auto max-w-4xl px-6 pb-24 pt-[200px] text-center sm:pb-32 sm:pt-[230px] lg:pb-[150px] lg:pt-[220px]">
           <div>
-          <h2 className="font-display text-[40px] font-semibold leading-[1.1] tracking-[-0.035em] sm:text-6xl lg:text-[68px] xl:text-[72px]">
-            <span data-reveal className="reveal block text-[#fbf3ec]">One Jap at a time.</span>
-            <span data-reveal className="reveal block text-[#fbf3ec]/55" style={{ transitionDelay: '120ms' }}>One mala at a time.</span>
-            <span data-reveal className="reveal block text-saffron-400" style={{ transitionDelay: '240ms' }}>One day at a time.</span>
+          <h2 className="font-display text-[clamp(28px,8.6vw,40px)] font-semibold leading-[1.12] tracking-[-0.035em] sm:text-6xl lg:text-[68px] xl:text-[72px]">
+            <span data-reveal className="reveal block whitespace-nowrap text-[#fbf3ec]">One Jap at a time.</span>
+            <span data-reveal className="reveal block whitespace-nowrap text-[#fbf3ec]/55" style={{ transitionDelay: '120ms' }}>One mala at a time.</span>
+            <span data-reveal className="reveal block whitespace-nowrap text-saffron-400" style={{ transitionDelay: '240ms' }}>One day at a time.</span>
           </h2>
           <p data-reveal className="reveal mx-auto mt-10 max-w-lg text-[17px] leading-[1.7] text-[#c9bcb2]" style={{ transitionDelay: '380ms' }}>
             No complicated setup. No unnecessary distractions. Just choose your mantra,
@@ -263,7 +263,7 @@ export default function App() {
       </div>
 
       {/* How it works — pinned walkthrough on desktop, stacked steps on mobile */}
-      <div className="bg-[#140d09]">
+      <div className="relative -mt-0.5 bg-[linear-gradient(180deg,#140d09_0,#140d09_64px,#fbf7f2_64px)] pt-0.5">
         <section
           id="how-it-works"
           ref={howRef}
