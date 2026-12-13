@@ -420,7 +420,7 @@ export default function App() {
                 <div
                   ref={howSlotRef}
                   className="relative aspect-[720/1481]"
-                  style={{ width: 'min(300px, 22vw, calc((100svh - 230px) * 0.486))' }}
+                  style={{ width: 'min(360px, 26vw, calc((100svh - 150px) * 0.486))' }}
                 >
                   {!use3D &&
                     [steps[0], steps[1]].map((s, i) => (
